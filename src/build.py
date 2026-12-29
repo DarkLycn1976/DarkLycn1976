@@ -86,10 +86,12 @@ TOOLS = [
 ]
 
 # ---------------------------------------------------------------- images
+# Colours sampled from the profile photo: black fur, charcoal jacket, silver moon, and the
+# yellow-green glow of the eyes (hue 65) as the only accent.
 THEMES = {
-    "dark": dict(card="#151b23", card2="#1c2430", line="#30363d", fg="#f0f6fc", mut="#9da7b3", acc="#a78bfa", accbg="rgba(139,92,246,.16)", hero="#0f131b", glow="rgba(124,58,237,.34)",
+    "dark": dict(card="#161616", line="#363636", fg="#eeeeed", mut="#a6a6a4", ico="#e2e2e0", icobg="#2a2a2a", acc="#dfe49a", accbg="rgba(223,228,154,.09)", hero="#0a0909", moon="rgba(238,238,237,.30)", logo="grayscale(1) brightness(1.75) contrast(.9)",
                  critical=("#ff9a94", "rgba(248,81,73,.16)", "rgba(248,81,73,.45)"), high=("#ffb067", "rgba(219,130,40,.15)", "rgba(219,130,40,.45)"), medium=("#e3c04b", "rgba(187,128,9,.15)", "rgba(187,128,9,.45)")),
-    "light": dict(card="#ffffff", card2="#f6f8fa", line="#d1d9e0", fg="#1f2328", mut="#59636e", acc="#6d28d9", accbg="rgba(109,40,217,.09)", hero="#faf9ff", glow="rgba(124,58,237,.18)",
+    "light": dict(card="#ffffff", line="#d4d4d2", fg="#202020", mut="#5c5c5a", ico="#202020", icobg="#ececea", acc="#666b22", accbg="rgba(102,107,34,.08)", hero="#f4f4f2", moon="rgba(255,255,255,1)", logo="grayscale(1) brightness(.62)",
                   critical=("#b3202c", "rgba(207,34,46,.08)", "rgba(207,34,46,.35)"), high=("#8a4b00", "rgba(191,110,0,.10)", "rgba(154,90,0,.35)"), medium=("#735c0f", "rgba(180,140,0,.12)", "rgba(140,110,0,.35)")),
 }
 STATUS = {"Critical": "#dc3c3d", "High": "#f18a59", "Medium": "#fbb315"}  # fixed severity fills, always shown with icon and label
@@ -101,13 +103,14 @@ def icon(ref, size, theme, color=None):
     path, *cols = ref.split("#")
     raw = (SRC / path).read_bytes()
     if path.startswith("ui/") or cols:
-        c = color or (("#" + cols[0 if theme == "light" else 1]) if cols else THEMES[theme]["acc"])
+        c = color or (("#" + cols[0 if theme == "light" else 1]) if cols else THEMES[theme]["ico"])
         svg = re.sub(r"<!--.*?-->|<title>.*?</title>", "", raw.decode(), flags=re.S)
         svg = re.sub(r"<svg[^>]*>", lambda m: re.sub(r'\s(width|height|class)="[^"]*"', "", m[0]), svg, count=1)
         style = f"width:{size}px;height:{size}px;display:block;color:{c}" + (f";fill:{c}" if cols else "")
         return svg.replace("<svg", f'<svg style="{style}"', 1)
+    mono = f"filter:{THEMES[theme]['logo']};" if path == "logo/cybrium.png" else ""
     mime = "image/svg+xml" if path.endswith("svg") else "image/png"
-    return f'<img style="width:{size}px;height:{size}px;object-fit:contain;display:block" src="data:{mime};base64,{base64.b64encode(raw).decode()}">'
+    return f'<img style="{mono}width:{size}px;height:{size}px;object-fit:contain;display:block" src="data:{mime};base64,{base64.b64encode(raw).decode()}">'
 
 def plate(ref, theme, box=44):
     ui = ref.startswith("ui/")
@@ -125,7 +128,7 @@ for t in THEMES:
     trace = [("ui/globe.svg", "GET /uploads/..%2f..%2f", "no login needed"), ("ui/route.svg", "Router lets it through", "separators still encoded"),
              ("ui/file-text.svg", "Handler decodes the path", "and leaves the uploads folder"), ("ui/key-round.svg", "Signing secret is read", "any session can be forged")]
     steps = "".join(f'<li>{plate(i, t, 34)}<span><b>{e(a)}</b><i>{e(b)}</i></span></li>' for i, a, b in trace)
-    nums = "".join(f'<span class="n">{icon(i, 17, t)}<b>{a}</b> {b}</span>' for i, a, b in [("ui/bug.svg", len(CVES), "CVEs"), ("ui/shield-alert.svg", ADVISORIES, "advisories"), ("ui/badge-check.svg", 17, "certifications")])
+    nums = "".join(f'<span class="n">{icon(i, 17, t, THEMES[t]["acc"])}<b>{a}</b> {b}</span>' for i, a, b in [("ui/bug.svg", len(CVES), "CVEs"), ("ui/shield-alert.svg", ADVISORIES, "advisories"), ("ui/badge-check.svg", 17, "certifications")])
     roles = "".join(f"<li>{icon(i, 19, t)}{n}</li>" for n, i in ROLES)
     who = f'<h1>Krithik Babu P</h1><ul class="roles">{roles}</ul><div class="nums">{nums}</div><div class="org">{icon("logo/cybrium.png", 24, t)}<b>Cybrium</b><em>@cybrium-ai</em></div>'
     tr = f'<div class="trace"><h3><b>CVE-2026-19264</b><span class="chip critical">Critical 9.8</span></h3><ol>{steps}</ol></div>'
@@ -162,8 +165,8 @@ for k, n, i, d, _ in REPOS: card(f"repo-{k}", 274, 92, n, i, d)
 css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;font-family:Lato,sans-serif;font-variant-ligatures:none}
 .shot{display:table;margin:6px;color:var(--fg)}i,em{font-style:normal}.mono{font-family:"Fira Code",monospace}
 .card,.cve,.tile,.pill,.kit{background:var(--card);border:1px solid var(--line);border-radius:12px}
-.plate{flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#fff;border:1px solid var(--line);overflow:hidden}.dark .plate{background:#f0f3f7}
-.plate.ui{background:var(--accbg);border-color:transparent}.dark .plate.ui{background:var(--accbg)}
+.plate{flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#fff;border:1px solid var(--line);overflow:hidden}.dark .plate{background:#eeeeed}
+.plate.ui,.dark .plate.ui{background:var(--icobg);border-color:transparent}
 .card{display:flex;align-items:center;gap:14px;padding:0 16px}.card b{display:block;font-size:17px;font-weight:700;line-height:1.25}.card b.mono{font-size:16px;font-weight:600}.card p{font-size:14.5px;line-height:1.36;color:var(--mut);margin-top:3px;text-wrap:pretty}
 .card.stack{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
 .org-card{gap:16px;background:linear-gradient(100deg,var(--accbg),transparent 75%),var(--card);border-color:var(--acc)}
@@ -174,39 +177,46 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .stat{width:414px;height:172px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}.stat h4{font-size:15px;font-weight:700;color:var(--mut)}
 .big{font:600 44px/1 "Fira Code",monospace;letter-spacing:-2px;margin-top:10px}.bar{display:flex;gap:2px;height:14px;margin-top:14px}.bar span{border-radius:2px}.bar span:first-child{border-radius:5px 2px 2px 5px}.bar span:last-child{border-radius:2px 5px 5px 2px}
 .key{display:flex;gap:22px;margin-top:14px;list-style:none;font-size:15px;color:var(--mut)}.key li{display:flex;align-items:center;gap:6px}.key b{color:var(--fg)}
-.cols{display:flex;list-style:none;height:116px;margin-top:8px;align-items:flex-end}.cols li{flex:1;display:flex;flex-direction:column;align-items:center}.cols b{font-size:14.5px;margin-bottom:4px}.cols span{width:24px;background:#8b5cf6;border-radius:4px 4px 0 0}.cols i{align-self:stretch;text-align:center;border-top:1px solid var(--line);padding-top:6px;font-size:13.5px;color:var(--mut)}
+.cols{display:flex;list-style:none;height:116px;margin-top:8px;align-items:flex-end}.cols li{flex:1;display:flex;flex-direction:column;align-items:center}.cols b{font-size:14.5px;margin-bottom:4px}.cols span{width:24px;background:var(--acc);border-radius:4px 4px 0 0}.cols i{align-self:stretch;text-align:center;border-top:1px solid var(--line);padding-top:6px;font-size:13.5px;color:var(--mut)}
 .work{list-style:none;width:832px;padding:20px 22px 18px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px}.work li{flex:1;position:relative}.work li:not(:last-child):before{content:"";position:absolute;left:58px;right:12px;top:22px;height:2px;background:var(--acc);opacity:.45}
 .work b{display:block;font-size:17px;margin-top:13px}.work p{font-size:15px;margin-top:3px}.work i{display:block;font-size:14px;color:var(--mut);margin-top:3px}
 .work.down{width:414px;flex-direction:column;gap:20px;padding:18px}.work.down li{display:flex;gap:14px;align-items:center}.work.down b{margin-top:0;font-size:18px}.work.down li:not(:last-child):before{left:22px;right:auto;width:2px;height:auto;top:62px;bottom:-14px}
 .tag{font-size:12.5px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:3px}
 .pill{display:flex;align-items:center;gap:9px;height:42px;padding:0 16px 0 13px;border-radius:21px}.pill b{font-size:15px}
-.hero{width:846px;height:316px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(560px 330px at 88% -10%,var(--glow),transparent 72%),var(--hero);display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px}
+.hero{width:846px;height:316px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(circle 250px at 74% 34%,var(--moon) 0,var(--moon) 55%,transparent 100%),var(--hero);display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px}
 .hero h1{font:600 42px/1.1 "Fira Code",monospace;letter-spacing:-1.5px;white-space:nowrap}.roles{list-style:none;display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px 16px;margin-top:18px;font-size:16px;font-weight:700;white-space:nowrap}.roles li{display:flex;align-items:center;gap:8px}
 .nums{display:flex;gap:18px;margin-top:20px;font-size:15px;color:var(--mut)}.n{display:flex;align-items:center;gap:6px;white-space:nowrap}.n b{color:var(--fg)}
 .org{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 14px 8px 10px;border-radius:10px;border:1px solid var(--acc);background:var(--accbg);font-size:15.5px}.org em{color:var(--mut)}
 .trace{width:352px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px 14px}.trace h3{display:flex;justify-content:space-between;align-items:center;font:600 14.5px "Fira Code",monospace;margin-bottom:12px}
 .trace li{list-style:none;display:flex;gap:12px;align-items:center;position:relative;padding-bottom:13px}.trace li:last-child{padding-bottom:0}.trace li:not(:last-child):after{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:var(--acc);opacity:.45}
 .trace li b{display:block;font-size:14.5px;line-height:1.2}.trace li:first-child b{font:500 13.5px/1.25 "Fira Code",monospace}.trace li i{display:block;font-size:13px;color:var(--mut);margin-top:1px}
-.phone{width:420px;height:290px;padding:0 24px}.phone h1{font-size:38px}.phone .roles{font-size:15px;gap:9px 14px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
+.phone{width:420px;height:290px;padding:0 24px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone h1{font-size:38px}.phone .roles{font-size:15px;gap:9px 14px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
 """
 for t, v in THEMES.items():
     css += f".{t}{{" + "".join(f"--{k}:{x};" for k, x in v.items() if isinstance(x, str)) + "}"
     for s in ("critical", "high", "medium"):
         a, b, c = v[s]; css += f".{t} .chip.{s}{{color:{a};background:{b};border-color:{c}}}"
-(SRC / "cards.html").write_text(f"<!doctype html><meta charset=utf-8><style>{css}</style>{''.join(shots)}", encoding="utf-8")
 
-# section heading icons: one violet that reads on both themes
-for name in ("bug", "crosshair", "list-checks", "briefcase-business", "graduation-cap", "trophy", "file-text", "wrench", "code-xml", "map-pin"):
+# section heading icons, one per theme, padded so they sit on the text line
+(ROOT / "assets").mkdir(exist_ok=True)
+for name in ("bug", "crosshair", "list-checks", "briefcase-business", "graduation-cap", "trophy", "wrench", "code-xml", "map-pin"):
     s = re.sub(r"<!--.*?-->\s*", "", (SRC / f"ui/{name}.svg").read_text(), flags=re.S)
-    (ROOT / "assets").mkdir(exist_ok=True); (ROOT / f"assets/h-{name}.svg").write_text(
-        s.replace("currentColor", "#8b5cf6").replace('height="24"', 'height="28"', 1).replace('viewBox="0 0 24 24"', 'viewBox="0 -3.5 24 28"', 1))  # sits on the text line
+    s = s.replace('height="24"', 'height="28"', 1).replace('viewBox="0 0 24 24"', 'viewBox="0 -3.5 24 28"', 1)
+    for t in THEMES:
+        (ROOT / f"assets/h-{name}-{t}.svg").write_text(s.replace("currentColor", THEMES[t]["acc"]))
+for t in THEMES:
+    shot("h-cybrium", t, f'<div style="padding:3px 0 0">{icon("logo/cybrium.png", 26, t)}</div>')
+
+(SRC / "cards.html").write_text(f"<!doctype html><meta charset=utf-8><style>{css}</style>{''.join(shots)}", encoding="utf-8")
 
 # ---------------------------------------------------------------- README
 def pic(name, w, alt, link=None):
     p = f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/{name}-dark.png"><img src="assets/{name}-light.png" width="{w}" alt="{e(alt)}"></picture>'
     return f'<a href="{link}">{p}</a>' if link else p
 def row(items): return '<p align="center">\n' + "\n".join(items) + "\n</p>"
-def head(ic, text): return f'## <img src="assets/h-{ic}.svg" width="24" align="top" alt=""> {text}'
+def hicon(ic, w=24, ext="svg"):
+    return f'<picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-{ic}-dark.{ext}"><img src="assets/h-{ic}-light.{ext}" width="{w}" align="top" alt=""></picture>'
+def head(ic, text): return f"## {hicon(ic)} {text}"
 W = json.loads((SRC / "widths.json").read_text()) if (SRC / "widths.json").exists() else {}
 
 def wide(name, w, alt):
@@ -245,7 +255,7 @@ readme = f'''{hero}
 
 <sub>Scores are CVSS 3.1, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
 
-## <img src="https://github.com/cybrium-ai.png?size=64" width="26" align="top" alt=""> Cybrium
+## {hicon("cybrium", 26, "png")} Cybrium
 
 {row([pic("cybrium", 414, "Cybrium, my org. AI security for agents, code, cloud and industrial systems.", GH + "cybrium-ai")] + [pic(f"cy-{n}", 414, f"{n}: {d}", GH + "cybrium-ai/" + n) for n, _, d in CYBRIUM])}
 
@@ -275,7 +285,7 @@ Web, API, mobile and thick-client VAPT · network VA and configuration audits ·
 
 {row([pic(f"comm-{k}", 274, f"{n}: {d}") for k, n, _, d in COMMUNITY])}
 
-<img src="assets/h-map-pin.svg" width="16" align="top" alt=""> VulnCon · BSides Bangalore and Ahmedabad · NULLCON Goa · Seasides · CSA Bangalore · ISACA Chennai · CSEC Chennai
+{hicon("map-pin", 16)} VulnCon · BSides Bangalore and Ahmedabad · NULLCON Goa · Seasides · CSA Bangalore · ISACA Chennai · CSEC Chennai
 
 {head("code-xml", "My repositories")}
 

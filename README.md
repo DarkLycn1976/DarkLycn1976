@@ -14,7 +14,7 @@
 
 **Product Security Engineer, Security Researcher, Threat Hunter and Bug Bounty Hunter.** I find vulnerabilities by reading source code, prove each one with a working test case, and work with maintainers until the fix ships. Six years in security, covering applications, APIs, infrastructure and AI agents.
 
-## <img src="assets/h-bug.svg" width="24" align="top" alt=""> Published research
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-bug-dark.svg"><img src="assets/h-bug-light.svg" width="24" align="top" alt=""></picture> Published research
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/stat-severity-dark.png"><img src="assets/stat-severity-light.png" width="414" alt="11 published findings: 2 Critical, 8 High, 1 Medium"></picture>
@@ -52,7 +52,7 @@
 
 <sub>Scores are CVSS 3.1, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
 
-## <img src="https://github.com/cybrium-ai.png?size=64" width="26" align="top" alt=""> Cybrium
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-cybrium-dark.png"><img src="assets/h-cybrium-light.png" width="26" align="top" alt=""></picture> Cybrium
 
 <p align="center">
 <a href="https://github.com/cybrium-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cybrium-dark.png"><img src="assets/cybrium-light.png" width="414" alt="Cybrium, my org. AI security for agents, code, cloud and industrial systems."></picture></a>
@@ -63,7 +63,7 @@
 <a href="https://github.com/cybrium-ai/vscode-cybrium"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-vscode-cybrium-dark.png"><img src="assets/cy-vscode-cybrium-light.png" width="414" alt="vscode-cybrium: Real-time code, dependency and secrets scanning in VS Code"></picture></a>
 </p>
 
-## <img src="assets/h-crosshair.svg" width="24" align="top" alt=""> Focus
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-crosshair-dark.svg"><img src="assets/h-crosshair-light.svg" width="24" align="top" alt=""></picture> Focus
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-source-dark.png"><img src="assets/focus-source-light.png" width="414" alt="Source-level audits: Path traversal, injection, deserialization, SSRF, supply chain and CI/CD attack paths"></picture>
@@ -75,7 +75,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-cloud-dark.png"><img src="assets/focus-cloud-light.png" width="274" alt="Cloud: IAM and misconfiguration"></picture>
 </p>
 
-## <img src="assets/h-list-checks.svg" width="24" align="top" alt=""> How I work
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-list-checks-dark.svg"><img src="assets/h-list-checks-light.svg" width="24" align="top" alt=""></picture> How I work
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/how-prove-dark.png"><img src="assets/how-prove-light.png" width="274" alt="Prove it or drop it. Every report ships with a reliable, minimised PoC and a control case."></picture>
@@ -83,7 +83,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/how-root-dark.png"><img src="assets/how-root-light.png" width="274" alt="Root cause over symptom. A report explains why the bug exists and what the correct fix is."></picture>
 </p>
 
-## <img src="assets/h-briefcase-business.svg" width="24" align="top" alt=""> Background
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-briefcase-business-dark.svg"><img src="assets/h-briefcase-business-light.svg" width="24" align="top" alt=""></picture> Background
 
 <p align="center">
 <picture>
@@ -96,7 +96,7 @@
 
 Web, API, mobile and thick-client VAPT · network VA and configuration audits · secure source-code review, automated and manual · DevSecOps. Contributed to **SEBI CSCRF** and **CERT&#8209;In empanelled** engagements.
 
-## <img src="assets/h-graduation-cap.svg" width="24" align="top" alt=""> Certifications
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-graduation-cap-dark.svg"><img src="assets/h-graduation-cap-light.svg" width="24" align="top" alt=""></picture> Certifications
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/cert-crtp-dark.png"><img src="assets/cert-crtp-light.png" width="158" alt="CRTP: Certified Red Team Professional, Altered Security"></picture>
@@ -108,7 +108,7 @@ Web, API, mobile and thick-client VAPT · network VA and configuration audits ·
 
 <p align="center"><sub>5 of 17 certifications</sub></p>
 
-## <img src="assets/h-trophy.svg" width="24" align="top" alt=""> Community and CTF
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-trophy-dark.svg"><img src="assets/h-trophy-light.svg" width="24" align="top" alt=""></picture> Community and CTF
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-enigma-dark.png"><img src="assets/comm-enigma-light.png" width="274" alt="1st place: Enigma Expedition 2024, ISACA Chennai"></picture>
@@ -119,9 +119,9 @@ Web, API, mobile and thick-client VAPT · network VA and configuration audits ·
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-ieee-dark.png"><img src="assets/comm-ieee-light.png" width="274" alt="Published paper: Growing Threats of Cyber Security, IEEE ICNWC 2023"></picture>
 </p>
 
-<img src="assets/h-map-pin.svg" width="16" align="top" alt=""> VulnCon · BSides Bangalore and Ahmedabad · NULLCON Goa · Seasides · CSA Bangalore · ISACA Chennai · CSEC Chennai
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-map-pin-dark.svg"><img src="assets/h-map-pin-light.svg" width="16" align="top" alt=""></picture> VulnCon · BSides Bangalore and Ahmedabad · NULLCON Goa · Seasides · CSA Bangalore · ISACA Chennai · CSEC Chennai
 
-## <img src="assets/h-code-xml.svg" width="24" align="top" alt=""> My repositories
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-code-xml-dark.svg"><img src="assets/h-code-xml-light.svg" width="24" align="top" alt=""></picture> My repositories
 
 <p align="center">
 <a href="https://github.com/DarkLycn1976/CEH-Practical-Notes-and-Tools"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-ceh-notes-dark.png"><img src="assets/repo-ceh-notes-light.png" width="274" alt="CEH Practical notes: Exam cheatsheet and tools, 70+ stars"></picture></a>
@@ -129,7 +129,7 @@ Web, API, mobile and thick-client VAPT · network VA and configuration audits ·
 <a href="https://github.com/DarkLycn1976/CVE-2026-19264"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-writeup-dark.png"><img src="assets/repo-writeup-light.png" width="274" alt="Postiz writeup: From one request to full takeover, and the fix"></picture></a>
 </p>
 
-## <img src="assets/h-wrench.svg" width="24" align="top" alt=""> Tools and languages
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-wrench-dark.svg"><img src="assets/h-wrench-light.svg" width="24" align="top" alt=""></picture> Tools and languages
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-reversing-dark.png"><img src="assets/tools-reversing-light.png" width="414" alt="Reversing and mobile: Ghidra, Frida, Objection, MobSF, jadx"></picture>
