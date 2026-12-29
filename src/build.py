@@ -43,7 +43,7 @@ SEVERITY = [(s, sum(c[4] == s for c in CVES) + sum(n[2].startswith(s) for n in N
 TOTAL = sum(n for _, n in SEVERITY)
 assert TOTAL == sum(n for _, n in MONTHS) == len(CVES) + len(NEEDLE)
 SOCIAL = [("cybrium", "Cybrium", "logo/cybrium.png", GH + "cybrium-ai"),
-          ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#58a6ff", "https://www.linkedin.com/in/krithik-babu-p"),
+          ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
           ("hackerone", "HackerOne", "logo/hackerone.svg#1f2328#f0f6fc", "https://hackerone.com/darklycn1976"),
           ("tryhackme", "TryHackMe", "logo/tryhackme.png", "https://tryhackme.com/p/DarkLycn1976")]
 CYBRIUM = [("cyscan", "ui/file-search.svg", "Code scanner for source, dependencies and secrets"),
@@ -55,8 +55,8 @@ FOCUS = [("source", "Source-level audits", "ui/code-xml.svg", "Path traversal, i
          ("appsec", "Application and API", "ui/globe.svg", "IDOR, auth bypass, business logic, request smuggling, cache poisoning, OAuth"),
          ("ai", "AI and agent security", "ui/bot.svg", "Prompt injection and XPIA, agent tool permissions, MCP server security"),
          ("redteam", "Red team and Active Directory", "ui/network.svg", "Enumeration, privilege escalation, persistence, cross-trust and inter-forest attacks")]
-ALSO = [("web3", "Web3 contracts", "logo/ethereum.svg#4f5fb0#4f5fb0", "Smart contract auditing"),
-        ("mobile", "Android and iOS", "logo/android.svg#1f8f4e#1f8f4e", "Mobile app assessment"),
+ALSO = [("web3", "Web3 contracts", "logo/ethereum.svg#627eea#627eea", "Smart contract auditing"),
+        ("mobile", "Android and iOS", "logo/android.svg#3ddc84#3ddc84", "Mobile app assessment"),
         ("cloud", "Cloud", "ui/cloud.svg", "IAM and misconfiguration")]
 HOW = [("prove", "Prove it or drop it", "ui/microscope.svg", "Every report ships with a reliable, minimised PoC and a control case."),
        ("vendor", "Vendor first", "ui/shield-check.svg", "Coordinated disclosure. Nothing is published before a fix ships."),
@@ -82,16 +82,16 @@ TOOLS = [
     ("reversing", "Reversing and mobile", [("Ghidra", "logo/ghidra.png"), ("Frida", "logo/frida.png"), ("Objection", "logo/sensepost.png"), ("MobSF", "logo/mobsf.png"), ("jadx", "logo/jadx.svg")]),
     ("web", "Web and network", [("Burp Suite", "logo/portswigger.png"), ("nuclei", "logo/projectdiscovery.png"), ("Nessus", "logo/tenable.png"), ("Nmap", "logo/nmap.png"), ("Wireshark", "logo/wireshark.svg#1679a7#1679a7")]),
     ("code", "Code and contracts", [("Semgrep", "logo/semgrep.png"), ("Checkmarx", "logo/checkmarx.png"), ("Foundry", "logo/foundry.png")]),
-    ("languages", "Languages", [("Python", "logo/python.svg#3776ab#3776ab"), ("Go", "logo/go.svg#007d9c#007d9c"), ("Rust", "logo/rust.svg#1f2328#1f2328"), ("TypeScript", "logo/typescript.svg#3178c6#3178c6"), ("Solidity", "logo/solidity.svg#363636#363636"), ("Bash", "logo/gnubash.svg#2f7d1a#2f7d1a")]),
+    ("languages", "Languages", [("Python", "logo/python.svg#3776ab#3776ab"), ("Go", "logo/go.svg#00add8#00add8"), ("Rust", "logo/rust.svg#000000#000000"), ("TypeScript", "logo/typescript.svg#3178c6#3178c6"), ("Solidity", "logo/solidity.svg#363636#363636"), ("Bash", "logo/gnubash.svg#4eaa25#4eaa25")]),
 ]
 
 # ---------------------------------------------------------------- images
 # Colours sampled from the profile photo: black fur, charcoal jacket, silver moon, and the
-# yellow-green glow of the eyes (hue 65) as the only accent.
+# yellow-green glow of the eyes (hue 65) as the only accent. Logos always keep their own brand colours.
 THEMES = {
-    "dark": dict(card="#161616", line="#363636", fg="#eeeeed", mut="#a6a6a4", ico="#e2e2e0", icobg="#2a2a2a", acc="#dfe49a", accbg="rgba(223,228,154,.09)", hero="#0a0909", moon="rgba(238,238,237,.30)", logo="grayscale(1) brightness(1.75) contrast(.9)",
+    "dark": dict(card="#161616", line="#363636", fg="#eeeeed", mut="#a6a6a4", ico="#e2e2e0", icobg="#2a2a2a", acc="#dfe49a", accbg="rgba(223,228,154,.09)", hero="#0a0909", moon="rgba(238,238,237,.30)",
                  critical=("#ff9a94", "rgba(248,81,73,.16)", "rgba(248,81,73,.45)"), high=("#ffb067", "rgba(219,130,40,.15)", "rgba(219,130,40,.45)"), medium=("#e3c04b", "rgba(187,128,9,.15)", "rgba(187,128,9,.45)")),
-    "light": dict(card="#ffffff", line="#d4d4d2", fg="#202020", mut="#5c5c5a", ico="#202020", icobg="#ececea", acc="#666b22", accbg="rgba(102,107,34,.08)", hero="#f4f4f2", moon="rgba(255,255,255,1)", logo="grayscale(1) brightness(.62)",
+    "light": dict(card="#ffffff", line="#d4d4d2", fg="#202020", mut="#5c5c5a", ico="#202020", icobg="#ececea", acc="#666b22", accbg="rgba(102,107,34,.08)", hero="#f4f4f2", moon="rgba(255,255,255,1)",
                   critical=("#b3202c", "rgba(207,34,46,.08)", "rgba(207,34,46,.35)"), high=("#8a4b00", "rgba(191,110,0,.10)", "rgba(154,90,0,.35)"), medium=("#735c0f", "rgba(180,140,0,.12)", "rgba(140,110,0,.35)")),
 }
 STATUS = {"Critical": "#dc3c3d", "High": "#f18a59", "Medium": "#fbb315"}  # fixed severity fills, always shown with icon and label
@@ -108,9 +108,8 @@ def icon(ref, size, theme, color=None):
         svg = re.sub(r"<svg[^>]*>", lambda m: re.sub(r'\s(width|height|class)="[^"]*"', "", m[0]), svg, count=1)
         style = f"width:{size}px;height:{size}px;display:block;color:{c}" + (f";fill:{c}" if cols else "")
         return svg.replace("<svg", f'<svg style="{style}"', 1)
-    mono = f"filter:{THEMES[theme]['logo']};" if path == "logo/cybrium.png" else ""
     mime = "image/svg+xml" if path.endswith("svg") else "image/png"
-    return f'<img style="{mono}width:{size}px;height:{size}px;object-fit:contain;display:block" src="data:{mime};base64,{base64.b64encode(raw).decode()}">'
+    return f'<img style="width:{size}px;height:{size}px;object-fit:contain;display:block" src="data:{mime};base64,{base64.b64encode(raw).decode()}">'
 
 def plate(ref, theme, box=44):
     ui = ref.startswith("ui/")
