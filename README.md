@@ -52,17 +52,6 @@
 
 <sub>Scores are CVSS 3.1, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-cybrium-dark.png"><img src="assets/h-cybrium-light.png" width="26" align="top" alt=""></picture> Cybrium
-
-<p align="center">
-<a href="https://github.com/cybrium-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cybrium-dark.png"><img src="assets/cybrium-light.png" width="414" alt="Cybrium, my org. AI security for agents, code, cloud and industrial systems."></picture></a>
-<a href="https://github.com/cybrium-ai/cyscan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-cyscan-dark.png"><img src="assets/cy-cyscan-light.png" width="414" alt="cyscan: Code scanner for source, dependencies and secrets"></picture></a>
-<a href="https://github.com/cybrium-ai/cyweb"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-cyweb-dark.png"><img src="assets/cy-cyweb-light.png" width="414" alt="cyweb: Web vulnerability scanner in Rust, with SARIF output for CI/CD"></picture></a>
-<a href="https://github.com/cybrium-ai/cyprobe"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-cyprobe-dark.png"><img src="assets/cy-cyprobe-light.png" width="414" alt="cyprobe: OT/SCADA network discovery and device fingerprinting"></picture></a>
-<a href="https://github.com/cybrium-ai/mcp-server"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-mcp-server-dark.png"><img src="assets/cy-mcp-server-light.png" width="414" alt="mcp-server: Cybrium scanners as MCP tools for Claude, Cursor and Windsurf"></picture></a>
-<a href="https://github.com/cybrium-ai/vscode-cybrium"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-vscode-cybrium-dark.png"><img src="assets/cy-vscode-cybrium-light.png" width="414" alt="vscode-cybrium: Real-time code, dependency and secrets scanning in VS Code"></picture></a>
-</p>
-
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-crosshair-dark.svg"><img src="assets/h-crosshair-light.svg" width="24" align="top" alt=""></picture> Focus
 
 <p align="center">

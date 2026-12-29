@@ -46,11 +46,6 @@ SOCIAL = [("cybrium", "Cybrium", "logo/cybrium.png", GH + "cybrium-ai"),
           ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
           ("hackerone", "HackerOne", "logo/hackerone.svg#1f2328#f0f6fc", "https://hackerone.com/darklycn1976"),
           ("tryhackme", "TryHackMe", "logo/tryhackme.png", "https://tryhackme.com/p/DarkLycn1976")]
-CYBRIUM = [("cyscan", "ui/file-search.svg", "Code scanner for source, dependencies and secrets"),
-           ("cyweb", "ui/globe.svg", "Web vulnerability scanner in Rust, with SARIF output for CI/CD"),
-           ("cyprobe", "ui/radar.svg", "OT/SCADA network discovery and device fingerprinting"),
-           ("mcp-server", "ui/plug.svg", "Cybrium scanners as MCP tools for Claude, Cursor and Windsurf"),
-           ("vscode-cybrium", "ui/code-xml.svg", "Real-time code, dependency and secrets scanning in VS Code")]
 FOCUS = [("source", "Source-level audits", "ui/code-xml.svg", "Path traversal, injection, deserialization, SSRF, supply chain and CI/CD attack paths"),
          ("appsec", "Application and API", "ui/globe.svg", "IDOR, auth bypass, business logic, request smuggling, cache poisoning, OAuth"),
          ("ai", "AI and agent security", "ui/bot.svg", "Prompt injection and XPIA, agent tool permissions, MCP server security"),
@@ -138,7 +133,6 @@ for t in THEMES:
     for cve, target, logo, issue, sev, score, cwe, joint, *_ in CVES:
         foot = cwe + (", joint credit" if joint else "")
         shot(cve.lower(), t, f'<div class="cve"><header>{plate("logo/" + logo, t, 48)}<div><b class="mono">{cve}</b><i>{e(target)}</i></div><span class="chip {sev.lower()}">{sev} {score}</span></header><p>{e(issue)}</p><footer>{foot}</footer></div>')
-    shot("cybrium", t, f'<div class="card org-card" style="width:414px;height:104px">{icon("logo/cybrium.png", 60, t)}<div class="tx"><b style="font-size:20px">Cybrium <span class="tag">My org</span></b><p>AI security for agents, code, cloud and industrial systems</p></div></div>')
     sev_ic = {"Critical": "octagon-alert", "High": "triangle-alert", "Medium": "circle-alert"}
     bar = "".join(f'<span style="flex:{n};background:{STATUS[s]}"></span>' for s, n in SEVERITY)
     key_ = "".join(f'<li>{icon(f"ui/{sev_ic[s]}.svg", 18, t, STATUS_INK[t][s])}<b>{n}</b> {s}</li>' for s, n in SEVERITY)
@@ -154,7 +148,6 @@ for t in THEMES:
     for key, title, items in TOOLS:
         cells = "".join(f'<li>{plate(ref, t, 46)}<i>{label}</i></li>' for label, ref in items)
         shot(f"tools-{key}", t, f'<div class="kit"><b>{title}</b><ul>{cells}</ul></div>')
-for n, i, d in CYBRIUM: card(f"cy-{n}", 414, 104, n, i, d, mono=True)
 for k, n, i, d in FOCUS: card(f"focus-{k}", 414, 104, n, i, d)
 for k, n, i, d in ALSO: card(f"focus-{k}", 274, 84, n, i, d)
 for k, n, i, d in HOW: card(f"how-{k}", 274, 156, n, i, d, extra="stack")
@@ -168,7 +161,6 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .plate.ui,.dark .plate.ui{background:var(--icobg);border-color:transparent}
 .card{display:flex;align-items:center;gap:14px;padding:0 16px}.card b{display:block;font-size:17px;font-weight:700;line-height:1.25}.card b.mono{font-size:16px;font-weight:600}.card p{font-size:14.5px;line-height:1.36;color:var(--mut);margin-top:3px;text-wrap:pretty}
 .card.stack{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
-.org-card{gap:16px;background:linear-gradient(100deg,var(--accbg),transparent 75%),var(--card);border-color:var(--acc)}
 .cve{width:414px;height:150px;padding:15px 16px;display:flex;flex-direction:column}.cve header{display:flex;align-items:center;gap:12px}.cve header div{flex:1}.cve header b{display:block;font-size:16.5px;font-weight:600}.cve header i{display:block;font-size:14.5px;color:var(--mut);margin-top:2px}.cve p{font-size:15.5px;line-height:1.3;margin-top:11px}.cve footer{margin-top:auto;font-size:13.5px;color:var(--mut)}
 .chip{align-self:flex-start;font:700 13px Lato,sans-serif;padding:4px 9px;border-radius:7px;border:1px solid;white-space:nowrap}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center}.tile b{font-size:16px;margin-top:9px}.tile b.sm{font-size:13.5px;margin-top:8px}.tile i{font-size:13px;color:var(--mut);margin-top:2px}
@@ -180,7 +172,6 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .work{list-style:none;width:832px;padding:20px 22px 18px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px}.work li{flex:1;position:relative}.work li:not(:last-child):before{content:"";position:absolute;left:58px;right:12px;top:22px;height:2px;background:var(--acc);opacity:.45}
 .work b{display:block;font-size:17px;margin-top:13px}.work p{font-size:15px;margin-top:3px}.work i{display:block;font-size:14px;color:var(--mut);margin-top:3px}
 .work.down{width:414px;flex-direction:column;gap:20px;padding:18px}.work.down li{display:flex;gap:14px;align-items:center}.work.down b{margin-top:0;font-size:18px}.work.down li:not(:last-child):before{left:22px;right:auto;width:2px;height:auto;top:62px;bottom:-14px}
-.tag{font-size:12.5px;font-weight:700;color:var(--acc);background:var(--accbg);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:3px}
 .pill{display:flex;align-items:center;gap:9px;height:42px;padding:0 16px 0 13px;border-radius:21px}.pill b{font-size:15px}
 .hero{width:846px;height:316px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(circle 250px at 74% 34%,var(--moon) 0,var(--moon) 55%,transparent 100%),var(--hero);display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px}
 .hero h1{font:600 42px/1.1 "Fira Code",monospace;letter-spacing:-1.5px;white-space:nowrap}.roles{list-style:none;display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px 16px;margin-top:18px;font-size:16px;font-weight:700;white-space:nowrap}.roles li{display:flex;align-items:center;gap:8px}
@@ -203,9 +194,6 @@ for name in ("bug", "crosshair", "list-checks", "briefcase-business", "graduatio
     s = s.replace('height="24"', 'height="28"', 1).replace('viewBox="0 0 24 24"', 'viewBox="0 -3.5 24 28"', 1)
     for t in THEMES:
         (ROOT / f"assets/h-{name}-{t}.svg").write_text(s.replace("currentColor", THEMES[t]["acc"]))
-for t in THEMES:
-    shot("h-cybrium", t, f'<div style="padding:3px 0 0">{icon("logo/cybrium.png", 26, t)}</div>')
-
 (SRC / "cards.html").write_text(f"<!doctype html><meta charset=utf-8><style>{css}</style>{''.join(shots)}", encoding="utf-8")
 
 # ---------------------------------------------------------------- README
@@ -253,10 +241,6 @@ readme = f'''{hero}
 </details>
 
 <sub>Scores are CVSS 3.1, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
-
-## {hicon("cybrium", 26, "png")} Cybrium
-
-{row([pic("cybrium", 414, "Cybrium, my org. AI security for agents, code, cloud and industrial systems.", GH + "cybrium-ai")] + [pic(f"cy-{n}", 414, f"{n}: {d}", GH + "cybrium-ai/" + n) for n, _, d in CYBRIUM])}
 
 {head("crosshair", "Focus")}
 
