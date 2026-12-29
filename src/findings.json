@@ -1,0 +1,261 @@
+[
+ {
+  "cve": "CVE-2026-19264",
+  "project": "Postiz",
+  "logo": "logo/postiz.svg",
+  "issue": "Path traversal with no login, to full takeover",
+  "score": 9.8,
+  "cwe": "CWE-22",
+  "joint": false,
+  "advisory": "https://github.com/gitroomhq/postiz-app/security/advisories/GHSA-4hgh-5rhf-4qpm",
+  "writeup": "https://github.com/DarkLycn1976/CVE-2026-19264",
+  "date": "2026-08-07",
+  "cve_date": "2026-08-07",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "`GET /uploads/..%2f..%2f`",
+    "no login needed"
+   ],
+   [
+    "ui/route.svg",
+    "Router lets it through",
+    "separators still encoded"
+   ],
+   [
+    "ui/file-text.svg",
+    "Handler decodes the path",
+    "and leaves the uploads folder"
+   ],
+   [
+    "ui/key-round.svg",
+    "Signing secret is read",
+    "any session can be forged"
+   ]
+  ]
+ },
+ {
+  "cve": "CVE-2026-161567",
+  "project": "Magic",
+  "logo": "logo/magic.png",
+  "issue": "Hyperlambda whitelist sandbox escape",
+  "score": 9.8,
+  "cwe": "CWE-863",
+  "joint": false,
+  "advisory": "https://github.com/polterguy/magic/security/advisories/GHSA-676g-993x-523x",
+  "writeup": null,
+  "date": "2026-12-14",
+  "cve_date": "2026-12-29",
+  "trace": [
+   [
+    "ui/code-xml.svg",
+    "`io.file.execute`",
+    "granted without a pinned path"
+   ],
+   [
+    "ui/shield-alert.svg",
+    "Sandbox accepts any path",
+    "the missing pin is not refused"
+   ],
+   [
+    "ui/file-text.svg",
+    "File runs with full trust",
+    "outside the whitelist"
+   ],
+   [
+    "ui/key-round.svg",
+    "Root token is forged",
+    "with the leaked signing secret"
+   ]
+  ]
+ },
+ {
+  "cve": "CVE-2026-161566",
+  "project": "MQTT.js",
+  "logo": "logo/mqttjs.png",
+  "issue": "A repeated CONNACK property crashes the process",
+  "score": 7.5,
+  "cwe": "CWE-1287",
+  "joint": true,
+  "advisory": "https://github.com/mqttjs/MQTT.js/security/advisories/GHSA-8x5f-r7g6-h43w",
+  "writeup": null,
+  "date": "2026-12-15",
+  "cve_date": "2026-12-29",
+  "trace": [
+   [
+    "ui/plug.svg",
+    "`CONNACK 13 0005 13 0006`",
+    "one 11-byte reply from the broker"
+   ],
+   [
+    "ui/code-xml.svg",
+    "Parser builds an array",
+    "Keep Alive becomes [5, 6]"
+   ],
+   [
+    "ui/triangle-alert.svg",
+    "Keepalive check throws",
+    "and nothing catches it"
+   ],
+   [
+    "ui/octagon-alert.svg",
+    "Node.js process exits",
+    "with no error event"
+   ]
+  ]
+ },
+ {
+  "cve": "CVE-2026-58612",
+  "project": "PowerShell",
+  "logo": "logo/powershell.png",
+  "issue": "Server-side request forgery that discloses information",
+  "score": 7.4,
+  "cwe": "CWE-918",
+  "joint": true,
+  "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-58612",
+  "writeup": null,
+  "date": "2026-08-11",
+  "cve_date": "2026-08-11",
+  "trace": null
+ },
+ {
+  "cve": "CVE-2026-86022",
+  "project": "VNote",
+  "logo": "logo/vnote.png",
+  "issue": "Argument injection, up to arbitrary command execution",
+  "score": 7.0,
+  "cwe": "CWE-88",
+  "joint": false,
+  "advisory": "https://github.com/vnotex/vnote/security/advisories/GHSA-6m2r-wm6v-c8qp",
+  "writeup": null,
+  "date": "2026-07-20",
+  "cve_date": "2026-10-13",
+  "trace": [
+   [
+    "ui/notebook-pen.svg",
+    "`a\" -c \":!cmd\" \"note.md`",
+    "a note name in a shared notebook"
+   ],
+   [
+    "ui/file-text.svg",
+    "VNote opens the note",
+    "path only wrapped in quotes"
+   ],
+   [
+    "ui/route.svg",
+    "Quote ends the path early",
+    "extra arguments get through"
+   ],
+   [
+    "ui/square-terminal.svg",
+    "gvim runs the command",
+    "when set as external program"
+   ]
+  ]
+ },
+ {
+  "cve": "CVE-2026-103258",
+  "project": "n8n",
+  "logo": "logo/n8n.png",
+  "issue": "Filter bypass through unescaped query parameters",
+  "score": 6.8,
+  "cwe": "CWE-943",
+  "joint": false,
+  "advisory": "https://github.com/n8n-io/n8n/security/advisories/GHSA-5pg9-2vqx-r6jm",
+  "writeup": null,
+  "date": "2026-09-16",
+  "cve_date": "2026-10-01",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "Webhook input reaches a node",
+    "SendGrid, Freshservice, ServiceNow"
+   ],
+   [
+    "ui/code-xml.svg",
+    "Value joins the query",
+    "the quote is not escaped"
+   ],
+   [
+    "ui/route.svg",
+    "Filter matches everything",
+    "instead of one record"
+   ],
+   [
+    "ui/users.svg",
+    "Bulk records come back",
+    "contacts, tickets, directory"
+   ]
+  ]
+ },
+ {
+  "cve": null,
+  "project": "needle",
+  "logo": "logo/npm.svg#cb3837#cb3837",
+  "issue": "Same-host and same-protocol redirect limits can be bypassed",
+  "score": 8.6,
+  "cwe": "CWE-918",
+  "joint": true,
+  "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-m58p-h32q-vphv",
+  "writeup": null,
+  "date": "2026-12-28",
+  "cve_date": null,
+  "trace": null
+ },
+ {
+  "cve": null,
+  "project": "needle",
+  "logo": "logo/npm.svg#cb3837#cb3837",
+  "issue": "Multipart field injection through non-Latin-1 field names",
+  "score": 7.5,
+  "cwe": "CWE-93",
+  "joint": true,
+  "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-9fjh-4w4v-mcv2",
+  "writeup": null,
+  "date": "2026-12-28",
+  "cve_date": null,
+  "trace": null
+ },
+ {
+  "cve": null,
+  "project": "needle",
+  "logo": "logo/npm.svg#cb3837#cb3837",
+  "issue": "A redirect or digest request can crash the process",
+  "score": 7.5,
+  "cwe": "CWE-248",
+  "joint": true,
+  "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-44cv-3grx-wh7f",
+  "writeup": null,
+  "date": "2026-12-28",
+  "cve_date": null,
+  "trace": null
+ },
+ {
+  "cve": null,
+  "project": "needle",
+  "logo": "logo/npm.svg#cb3837#cb3837",
+  "issue": "A small compressed response can crash the process",
+  "score": 7.5,
+  "cwe": "CWE-409",
+  "joint": true,
+  "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-4vwm-7h25-c43r",
+  "writeup": null,
+  "date": "2026-12-28",
+  "cve_date": null,
+  "trace": null
+ },
+ {
+  "cve": null,
+  "project": "needle",
+  "logo": "logo/npm.svg#cb3837#cb3837",
+  "issue": "TLS options of one request persist on a shared agent",
+  "score": 7.4,
+  "cwe": "CWE-295",
+  "joint": true,
+  "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-v84f-5gh4-4x6q",
+  "writeup": null,
+  "date": "2026-12-28",
+  "cve_date": null,
+  "trace": null
+ }
+]

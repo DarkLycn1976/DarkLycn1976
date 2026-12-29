@@ -1,0 +1,36 @@
+name: Refresh profile
+# Once a day: look for newly published CVEs and advisories credited to me, then redraw the cards.
+# Commits only when something changed. Turn it off under Actions > Refresh profile > Disable workflow.
+on:
+  schedule:
+    - cron: "17 3 * * *" # 08:47 in India
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: refresh
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Look for new findings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 src/refresh.py
+      - name: Redraw and publish if something changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing new today."; exit 0; fi
+          sudo apt-get update -q && sudo apt-get install -yq fonts-lato fonts-firacode
+          rm -rf assets
+          python3 src/build.py && CHROMIUM=google-chrome node src/shoot.mjs && python3 src/build.py
+          for f in $(grep -oE 'assets/[A-Za-z0-9._-]+' README.md | sort -u); do test -s "$f" || { echo "missing $f"; exit 1; }; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Profile: daily refresh"
+          git push

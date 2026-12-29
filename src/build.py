@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the profile README and its card images.
 
-Edit the data below, then run:  python3 src/build.py && node src/shoot.mjs
+Edit findings.json or the data below, then run:
+    python3 src/build.py && node src/shoot.mjs && python3 src/build.py
 """
 import base64, html, json, pathlib, re
 
@@ -13,35 +14,27 @@ GH = "https://github.com/"
 def adv(repo, ghsa): return f"{GH}{repo}/security/advisories/{ghsa}"
 def rec(cve): return f"https://www.cve.org/CVERecord?id={cve}"
 
-CVES = [  # id, target, logo, issue, severity, CVSS 3.1, CWE, joint credit, advisory link, card link
-    ("CVE-2026-19264", "Postiz", "postiz.svg", "Path traversal with no login, to full takeover", "Critical", "9.8", "CWE-22", False,
-     adv("gitroomhq/postiz-app", "GHSA-4hgh-5rhf-4qpm"), GH + "DarkLycn1976/CVE-2026-19264"),
-    ("CVE-2026-161567", "Magic", "magic.png", "Hyperlambda whitelist sandbox escape", "Critical", "9.8", "CWE-863", False,
-     adv("polterguy/magic", "GHSA-676g-993x-523x"), None),
-    ("CVE-2026-161566", "MQTT.js", "mqttjs.png", "A repeated CONNACK property crashes the process", "High", "7.5", "CWE-1287", True,
-     adv("mqttjs/MQTT.js", "GHSA-8x5f-r7g6-h43w"), None),
-    ("CVE-2026-58612", "PowerShell", "powershell.png", "Server-side request forgery that discloses information", "High", "7.4", "CWE-918", True,
-     "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-58612", None),
-    ("CVE-2026-86022", "VNote", "vnote.png", "Argument injection, up to arbitrary command execution", "High", "7.0", "CWE-88", False,
-     adv("vnotex/vnote", "GHSA-6m2r-wm6v-c8qp"), None),
-    ("CVE-2026-103258", "n8n", "n8n.png", "Filter bypass through unescaped query parameters", "Medium", "6.8", "CWE-943", False,
-     adv("n8n-io/n8n", "GHSA-5pg9-2vqx-r6jm"), None),
-]
-NEEDLE = [
-    ("GHSA-m58p-h32q-vphv", "Same-host and same-protocol redirect limits can be bypassed", "High 8.6"),
-    ("GHSA-9fjh-4w4v-mcv2", "Multipart field injection through non-Latin-1 field names", "High 7.5"),
-    ("GHSA-44cv-3grx-wh7f", "A redirect or digest request can crash the process", "High 7.5"),
-    ("GHSA-4vwm-7h25-c43r", "A small compressed response can crash the process", "High 7.5"),
-    ("GHSA-v84f-5gh4-4x6q", "TLS options of one request persist on a shared agent", "High 7.4"),
-]
-ADVISORIES = 10
+def severity(score): return "Critical" if score >= 9 else "High" if score >= 7 else "Medium" if score >= 4 else "Low"
+
+# Public findings live in findings.json. refresh.py adds new ones each day; wording can be edited by hand.
+FINDINGS = json.loads((SRC / "findings.json").read_text(encoding="utf-8"))
+FINDINGS.sort(key=lambda f: (-f["score"], not f["writeup"], [-int(x) for x in f["date"].split("-")]))
+CVES = [f for f in FINDINGS if f["cve"]]
+ADVISORIES = sum("/security/advisories/GHSA-" in (f["advisory"] or "") for f in FINDINGS)
+CARDS = []  # the six highest scores, one per project
+for f in CVES:
+    if len(CARDS) < 6 and f["project"] not in [c["project"] for c in CARDS]: CARDS.append(f)
+# the three newest CVE records play in the banner, one after another
+LATEST = sorted((f for f in CVES if f["trace"]), key=lambda f: (f["cve_date"], f["score"]), reverse=True)[:3]
 ROLES = [("Product Security Engineer", "ui/shield-check.svg"), ("Security Researcher", "ui/microscope.svg"),
          ("Threat Hunter", "ui/radar.svg"), ("Bug Bounty Hunter", "ui/crosshair.svg")]
-# every published finding once, by the month its advisory came out in 2026
-MONTHS = [("Jul", 1), ("Aug", 2), ("Sep", 1), ("Oct", 0), ("Nov", 0), ("Dec", 7)]
-SEVERITY = [(s, sum(c[4] == s for c in CVES) + sum(n[2].startswith(s) for n in NEEDLE)) for s in ("Critical", "High", "Medium")]
-TOTAL = sum(n for _, n in SEVERITY)
-assert TOTAL == sum(n for _, n in MONTHS) == len(CVES) + len(NEEDLE)
+TOTAL = len(FINDINGS)
+SEVERITY = [(s, n) for s in ("Critical", "High", "Medium", "Low") if (n := sum(severity(f["score"]) == s for f in FINDINGS))]
+_y, _m = map(int, json.loads((SRC / "state.json").read_text())["month"].split("-"))
+MONTHS = []  # the last six months, by the date each finding became public
+for back in range(5, -1, -1):
+    y, m = divmod(_y * 12 + _m - 1 - back, 12)
+    MONTHS.append(("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[m], sum(f["date"].startswith(f"{y}-{m+1:02d}") for f in FINDINGS)))
 SOCIAL = [("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
           ("hackerone", "HackerOne", "logo/hackerone.svg#1f2328#f0f6fc", "https://hackerone.com/darklycn1976"),
           ("tryhackme", "TryHackMe", "logo/tryhackme.png", "https://tryhackme.com/p/DarkLycn1976")]
@@ -78,12 +71,12 @@ TOOLS = [
 # yellow-green glow of the eyes (hue 65) as the only accent. Logos always keep their own brand colours.
 THEMES = {
     "dark": dict(card="#161616", line="#363636", fg="#eeeeed", mut="#a6a6a4", ico="#e2e2e0", icobg="#2a2a2a", acc="#dfe49a", accbg="rgba(223,228,154,.09)", hero="#0a0909", moon="rgba(238,238,237,.30)",
-                 critical=("#ff9a94", "rgba(248,81,73,.16)", "rgba(248,81,73,.45)"), high=("#ffb067", "rgba(219,130,40,.15)", "rgba(219,130,40,.45)"), medium=("#e3c04b", "rgba(187,128,9,.15)", "rgba(187,128,9,.45)")),
+                 critical=("#ff9a94", "rgba(248,81,73,.16)", "rgba(248,81,73,.45)"), high=("#ffb067", "rgba(219,130,40,.15)", "rgba(219,130,40,.45)"), medium=("#e3c04b", "rgba(187,128,9,.15)", "rgba(187,128,9,.45)"), low=("#c4c4c2", "rgba(141,141,141,.15)", "rgba(141,141,141,.45)")),
     "light": dict(card="#ffffff", line="#d4d4d2", fg="#202020", mut="#5c5c5a", ico="#202020", icobg="#ececea", acc="#666b22", accbg="rgba(102,107,34,.08)", hero="#f4f4f2", moon="rgba(255,255,255,1)",
-                  critical=("#b3202c", "rgba(207,34,46,.08)", "rgba(207,34,46,.35)"), high=("#8a4b00", "rgba(191,110,0,.10)", "rgba(154,90,0,.35)"), medium=("#735c0f", "rgba(180,140,0,.12)", "rgba(140,110,0,.35)")),
+                  critical=("#b3202c", "rgba(207,34,46,.08)", "rgba(207,34,46,.35)"), high=("#8a4b00", "rgba(191,110,0,.10)", "rgba(154,90,0,.35)"), medium=("#735c0f", "rgba(180,140,0,.12)", "rgba(140,110,0,.35)"), low=("#4f4f4d", "rgba(100,100,100,.09)", "rgba(100,100,100,.35)")),
 }
-STATUS = {"Critical": "#dc3c3d", "High": "#f18a59", "Medium": "#fbb315"}  # fixed severity fills, always shown with icon and label
-STATUS_INK = {"dark": {"Critical": "#ff7b76", "High": "#f18a59", "Medium": "#fbb315"}, "light": {"Critical": "#c42a2e", "High": "#b85418", "Medium": "#8f6400"}}
+STATUS = {"Critical": "#dc3c3d", "High": "#f18a59", "Medium": "#fbb315", "Low": "#8d8d8d"}  # fixed severity fills, always shown with icon and label
+STATUS_INK = {"dark": {"Critical": "#ff7b76", "High": "#f18a59", "Medium": "#fbb315", "Low": "#b5b5b3"}, "light": {"Critical": "#c42a2e", "High": "#b85418", "Medium": "#8f6400", "Low": "#6b6b69"}}
 e = html.escape
 
 def icon(ref, size, theme, color=None):
@@ -113,27 +106,27 @@ def card(name, w, h, title, ref, text, mono=False, extra=""):
         shot(name, t, f'<div class="card {extra}" style="width:{w}px;height:{h}px">{plate(ref, t)}<div class="tx"><b class="{"mono" if mono else ""}">{e(title)}</b><p>{e(text)}</p></div></div>')
 
 for t in THEMES:
-    trace = [("ui/globe.svg", "GET /uploads/..%2f..%2f", "no login needed"), ("ui/route.svg", "Router lets it through", "separators still encoded"),
-             ("ui/file-text.svg", "Handler decodes the path", "and leaves the uploads folder"), ("ui/key-round.svg", "Signing secret is read", "any session can be forged")]
-    steps = "".join(f'<li>{plate(i, t, 34)}<span><b>{e(a)}</b><i>{e(b)}</i></span></li>' for i, a, b in trace)
     nums = "".join(f'<span class="n">{icon(i, 17, t, THEMES[t]["acc"])}<b>{a}</b> {b}</span>' for i, a, b in [("ui/bug.svg", len(CVES), "CVEs"), ("ui/shield-alert.svg", ADVISORIES, "advisories"), ("ui/badge-check.svg", 17, "certifications")])
     roles = "".join(f"<li>{icon(i, 19, t)}{n}</li>" for n, i in ROLES)
     who = f'<h1>Krithik Babu P</h1><ul class="roles">{roles}</ul><div class="nums">{nums}</div>'
-    tr = f'<div class="trace"><h3><b>CVE-2026-19264</b><span class="chip critical">Critical 9.8</span></h3><ol>{steps}</ol></div>'
-    shot("hero", t, f'<div class="hero">{"<div class=who>" + who + "</div>"}{tr}</div>')
-    shot("hero-phone", t, f'<div class="hero phone"><div class="who">{who}</div></div>')
+    for i, f in enumerate(LATEST):
+        sev = severity(f["score"])
+        steps = "".join(f'<li>{plate(ic, t, 34)}<span><b class="{"mono" if a[0] == "`" else ""}">{e(a.strip("`"))}</b><i>{e(b)}</i></span></li>' for ic, a, b in f["trace"])
+        shot(f"trace-{i}", t, f'<div class="trace"><h3><b>{f["cve"]}</b><em>{e(f["project"])}</em><span class="chip {sev.lower()}">{sev} {f["score"]:.1f}</span></h3><ol>{steps}</ol></div>')
+    shot("hero", t, f'<div class="hero"><div class="who">{who}</div><div class="panel"></div></div>')
+    shot("hero-phone", t, f'<div class="hero phone"><div class="who">{who}</div><div class="panel"></div></div>')
     for key, label, ref, _ in SOCIAL:
         shot(f"link-{key}", t, f'<div class="pill">{icon(ref, 20, t)}<b>{label}</b></div>')
-    for cve, target, logo, issue, sev, score, cwe, joint, *_ in CVES:
-        meta = f"{target}, {cwe}" + (", joint credit" if joint else "")
-        shot(cve.lower(), t, f'<div class="cve"><header>{plate("logo/" + logo, t, 48)}<div><b class="mono">{cve}</b><i>{e(meta)}</i></div><span class="chip {sev.lower()}">{sev} {score}</span></header><p>{e(issue)}</p></div>')
-    sev_ic = {"Critical": "octagon-alert", "High": "triangle-alert", "Medium": "circle-alert"}
+    for f in CARDS:
+        sev = severity(f["score"]); meta = ", ".join(x for x in (f["project"], f["cwe"], "joint credit" if f["joint"] else "") if x)
+        shot(f["cve"].lower(), t, f'<div class="cve"><header>{plate(f["logo"], t, 48)}<div><b class="mono">{f["cve"]}</b><i>{e(meta)}</i></div><span class="chip {sev.lower()}">{sev} {f["score"]:.1f}</span></header><p>{e(f["issue"])}</p></div>')
+    sev_ic = {"Critical": "octagon-alert", "High": "triangle-alert", "Medium": "circle-alert", "Low": "circle-alert"}
     bar = "".join(f'<span style="flex:{n};background:{STATUS[s]}"></span>' for s, n in SEVERITY)
     key_ = "".join(f'<li>{icon(f"ui/{sev_ic[s]}.svg", 18, t, STATUS_INK[t][s])}<b>{n}</b> {s}</li>' for s, n in SEVERITY)
     shot("stat-severity", t, f'<div class="stat"><h4>Published findings by severity</h4><div class="big">{TOTAL}</div><div class="bar">{bar}</div><ul class="key">{key_}</ul></div>')
-    top = max(n for _, n in MONTHS)
+    top = max(1, *(n for _, n in MONTHS))
     cols = "".join(f'<li>{f"<b>{n}</b>" if n else ""}<span style="height:{round(70 * n / top)}px"></span><i>{m}</i></li>' for m, n in MONTHS)
-    shot("stat-months", t, f'<div class="stat"><h4>Published findings by month, 2026</h4><ul class="cols">{cols}</ul></div>')
+    shot("stat-months", t, f'<div class="stat"><h4>Published findings, last 6 months</h4><ul class="cols">{cols}</ul></div>')
     nodes = "".join(f'<li>{plate(ref, t, 46)}<div><b>{e(n)}</b><p>{e(co)}</p><i>{yr}</i></div></li>' for _, n, ref, co, yr in JOBS)
     shot("work", t, f'<ol class="work">{nodes}</ol>')
     shot("work-phone", t, f'<ol class="work down">{nodes}</ol>')
@@ -156,7 +149,7 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .plate.ui,.dark .plate.ui{background:var(--icobg);border-color:transparent}
 .card{display:flex;align-items:center;gap:14px;padding:0 16px}.card b{display:block;font-size:17px;font-weight:700;line-height:1.25}.card b.mono{font-size:16px;font-weight:600}.card p{font-size:14.5px;line-height:1.36;color:var(--mut);margin-top:3px;text-wrap:pretty}
 .card.stack{flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
-.cve{width:411px;height:112px;padding:14px 16px;display:flex;flex-direction:column}.cve header{display:flex;align-items:center;gap:12px}.cve header div{flex:1}.cve header b{display:block;font-size:16.5px;font-weight:600}.cve header i{display:block;font-size:14.5px;color:var(--mut);margin-top:2px}.cve p{font-size:15.5px;line-height:1.3;margin-top:11px}.cve footer{margin-top:auto;font-size:13.5px;color:var(--mut)}
+.cve{width:411px;height:112px;padding:14px 16px;display:flex;flex-direction:column}.cve header{display:flex;align-items:center;gap:12px}.cve header div{flex:1;min-width:0}.cve header i,.cve p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cve header b{display:block;font-size:16.5px;font-weight:600}.cve header i{display:block;font-size:14.5px;color:var(--mut);margin-top:2px}.cve p{font-size:15.5px;line-height:1.3;margin-top:11px}.cve footer{margin-top:auto;font-size:13.5px;color:var(--mut)}
 .chip{align-self:flex-start;font:700 13px Lato,sans-serif;padding:4px 9px;border-radius:7px;border:1px solid;white-space:nowrap}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center}.tile b{font-size:16px;margin-top:9px}.tile b.sm{font-size:13.5px;margin-top:8px}.tile i{font-size:13px;color:var(--mut);margin-top:2px}
 .pad{padding:0 4px}.certs{list-style:none;width:830px;height:136px;display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px}.certs li{flex:1;display:flex;flex-direction:column;align-items:center}.certs b{font-size:15.5px;margin-top:9px}.certs i{font-size:13.5px;color:var(--mut);margin-top:2px}
@@ -173,14 +166,14 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .hero{width:830px;height:308px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(circle 250px at 74% 34%,var(--moon) 0,var(--moon) 55%,transparent 100%),var(--hero);display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px}
 .hero h1{font:600 42px/1.1 "Fira Code",monospace;letter-spacing:-1.5px;white-space:nowrap}.roles{list-style:none;display:grid;grid-template-columns:auto auto;justify-content:start;gap:13px 16px;margin-top:22px;font-size:16px;font-weight:700;white-space:nowrap}.roles li{display:flex;align-items:center;gap:8px}
 .nums{display:flex;gap:18px;margin-top:24px;font-size:15px;color:var(--mut)}.n{display:flex;align-items:center;gap:6px;white-space:nowrap}.n b{color:var(--fg)}
-.trace{width:352px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px 14px}.trace h3{display:flex;justify-content:space-between;align-items:center;font:600 14.5px "Fira Code",monospace;margin-bottom:12px}
-.trace li{list-style:none;display:flex;gap:12px;align-items:center;position:relative;padding-bottom:13px}.trace li:last-child{padding-bottom:0}.trace li:not(:last-child):after{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:var(--acc);opacity:.45}
-.trace li b{display:block;font-size:14.5px;line-height:1.2}.trace li:first-child b{font:500 13.5px/1.25 "Fira Code",monospace}.trace li i{display:block;font-size:13px;color:var(--mut);margin-top:1px}
-.phone{width:411px;height:216px;padding:0 22px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone h1{font-size:38px}.phone .roles{font-size:14.5px;gap:9px 12px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
+.panel,.trace{width:352px;height:246px;border:1px solid var(--line);border-radius:12px}.panel{background:var(--card)}.trace{border-color:transparent;padding:14px 16px 0}
+.trace h3{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:14px}.trace h3 b{font:600 14.5px "Fira Code",monospace}.trace h3 em{flex:1;position:relative;top:-1.5px;min-width:0;font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trace .chip{align-self:center}
+.trace li{list-style:none;display:flex;gap:12px;align-items:center;height:34px;margin-bottom:13px}.trace li span:last-child{min-width:0}.trace li b,.trace li i{display:block;height:17px;line-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trace li b{font-size:14.5px}.trace li b.mono{font-size:13.5px;font-weight:500}.trace li i{font-size:13px;color:var(--mut)}
+.phone{width:411px;height:478px;padding:30px 22px 0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:24px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone .panel{width:365px}.phone h1{font-size:38px}.phone .roles{font-size:14.5px;gap:9px 12px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
 """
 for t, v in THEMES.items():
     css += f".{t}{{" + "".join(f"--{k}:{x};" for k, x in v.items() if isinstance(x, str)) + "}"
-    for s in ("critical", "high", "medium"):
+    for s in ("critical", "high", "medium", "low"):
         a, b, c = v[s]; css += f".{t} .chip.{s}{{color:{a};background:{b};border-color:{c}}}"
 
 # section heading icons, one per theme, padded so they sit on the text line
@@ -190,7 +183,7 @@ for name in ("bug", "crosshair", "briefcase-business", "graduation-cap", "trophy
     s = s.replace('height="24"', 'height="28"', 1).replace('viewBox="0 0 24 24"', 'viewBox="0 -3.5 24 28"', 1)
     for t in THEMES:
         (ROOT / f"assets/h-{name}-{t}.svg").write_text(s.replace("currentColor", THEMES[t]["acc"]))
-css += """.hero{background:none!important;border-color:transparent!important}.trace li:after,.work li:before{display:none!important}.bar,.cols span{visibility:hidden}"""
+css += """.hero{background:none!important;border-color:transparent!important}.work li:before{display:none!important}.bar,.cols span{visibility:hidden}"""
 (SRC / "cards.html").write_text(f"<!doctype html><meta charset=utf-8><style>{css}</style>{''.join(shots)}", encoding="utf-8")
 
 # ---------------------------------------------------------------- animation
@@ -210,33 +203,47 @@ def glyph(ref, box, color):
 def rect(b, extra, grow=0, rx=0):
     return f'<rect x="{b["x"]-grow:.2f}" y="{b["y"]-grow:.2f}" width="{b["w"]+2*grow:.2f}" height="{b["h"]+2*grow:.2f}" rx="{rx}" {extra}/>'
 
-def hero_svg(name, t, L):
-    v, w, h = THEMES[t], L["w"], L["h"]
-    cx, cy, rad = (.96 * w, .06 * h, 180) if "phone" in name else (.74 * w, .34 * h, 250)
-    css, under, over = [], [], []
-    solid = .45 if "phone" in name else .55
+PLAY = 10  # seconds each CVE is on screen
+def hero_svg(name, t, L, layout):
+    """The moon breathes; the panel plays the newest CVEs in turn, lighting up one step at a time."""
+    v, w, h, phone = THEMES[t], L["w"], L["h"], "phone" in name
+    cx, cy, rad, solid = (.96 * w, 13, 180, .45) if phone else (.74 * w, .34 * h, 250, .55)
     m = re.match(r"rgba\((\d+),(\d+),(\d+),([\d.]+)\)", v["moon"]); rgb, a = ",".join(m.groups()[:3]), m[4]
-    under.append(f'<defs><clipPath id="f"><rect x="4" width="{w-8}" height="{h}" rx="14"/></clipPath><radialGradient id="m"><stop offset="{solid}" stop-color="rgb({rgb})" stop-opacity="{a}"/><stop offset="1" stop-color="rgb({rgb})" stop-opacity="0"/></radialGradient></defs>'
-                 f'<rect x="4" width="{w-8}" height="{h}" rx="14" fill="{v["hero"]}"/><g clip-path="url(#f)"><circle class="moon" cx="{cx:.1f}" cy="{cy:.1f}" r="{rad}" fill="url(#m)"/></g>'
-                 f'<rect x="4.5" y=".5" width="{w-9}" height="{h-1}" rx="13.5" fill="none" stroke="{v["line"]}"/>')
-    css.append(".moon{transform-box:fill-box;transform-origin:center;animation:moon 10s ease-in-out infinite alternate}@keyframes moon{from{opacity:.6;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:translateX(10px) scale(1.03)}}")
-    if L["plates"]:
-        at = [15, 27, 39, 51]  # percent of the loop at which each step of the trace lights up
-        icons = ("ui/globe.svg", "ui/route.svg", "ui/file-text.svg", "ui/key-round.svg")
-        g = L["get"][0]
-        over.append(rect({"x": g["x"] - 1, "y": g["y"] - 1, "w": g["w"] + 3, "h": g["h"] + 2}, f'class="type" fill="{v["card"]}"'))
-        css.append(f".type{{transform-box:fill-box;transform-origin:right;transform:scaleX(0);animation:type 14s linear infinite}}@keyframes type{{0%,3%{{transform:scaleX(1)}}13%,100%{{transform:scaleX(0)}}}}")
-        for i, (pl, ic) in enumerate(zip(L["plates"], L["plate_icons"])):
+    under = [f'<defs><clipPath id="f"><rect x="4" width="{w-8}" height="{h}" rx="14"/></clipPath><radialGradient id="m"><stop offset="{solid}" stop-color="rgb({rgb})" stop-opacity="{a}"/><stop offset="1" stop-color="rgb({rgb})" stop-opacity="0"/></radialGradient></defs>'
+             f'<rect x="4" width="{w-8}" height="{h}" rx="14" fill="{v["hero"]}"/><g clip-path="url(#f)"><circle class="moon" cx="{cx:.1f}" cy="{cy:.1f}" r="{rad}" fill="url(#m)"/></g>'
+             f'<rect x="4.5" y=".5" width="{w-9}" height="{h-1}" rx="13.5" fill="none" stroke="{v["line"]}"/>']
+    n, over = len(LATEST), []
+    loop = PLAY * n
+    pc = lambda sec: f"{100 * sec / loop:.2f}%"
+    frames = lambda k, *steps: f"@keyframes {k}{{" + "".join(",".join(pc(x) for x in at) + "{" + do + "}" for at, do in steps) + "}"
+    css = [".moon{transform-box:fill-box;transform-origin:center;animation:moon 10s ease-in-out infinite alternate}@keyframes moon{from{opacity:.6;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:translateX(10px) scale(1.03)}}",
+           f".p,.p *,.on{{animation-duration:{loop}s;animation-iteration-count:infinite;animation-timing-function:linear}}.p,.on,.st,.hit{{opacity:0}}.first{{opacity:1}}.type{{transform-box:fill-box;transform-origin:right;transform:scaleX(0)}}.ln{{transform-box:fill-box;transform-origin:top;transform:scaleY(0)}}"]
+    end = PLAY - .5 if n > 1 else PLAY - .1
+    show = [((0,), "opacity:0"), ((.5, end), "opacity:1"), ((PLAY - .01, loop), "opacity:0")]
+    css += [frames("p", *show), frames("ty", ((0, .8), "transform:scaleX(1)"), ((2.6, loop), "transform:scaleX(0)")),
+            frames("hit", ((0, 7.4), "opacity:0"), ((8.2, end), "opacity:.9"), ((PLAY - .01, loop), "opacity:0")), ".p{animation-name:p}.on{animation-name:p}.type{animation-name:ty}.hit{animation-name:hit}"]
+    at = [2.6, 4.1, 5.6, 7.1]  # second at which each step lights up
+    for i, x in enumerate(at):
+        css.append(f".s{i}{{animation-name:s{i}}}" + frames(f"s{i}", ((0, x), "opacity:0"), ((x + .5, PLAY), "opacity:1"), ((PLAY + .01 if n > 1 else loop, loop), "opacity:0")))
+        if i: css.append(f".l{i}{{animation-name:l{i}}}" + frames(f"l{i}", ((0, x - .7), "transform:scaleY(0)"), ((x, PLAY), "transform:scaleY(1)"), ((PLAY + .01 if n > 1 else loop, loop), "transform:scaleY(0)")))
+    box = L["panel"][0]
+    for k, f in enumerate(LATEST):
+        T = layout[f"trace-{k}-{t}"]; delay = f"animation-delay:{(k * PLAY - loop) if k else 0}s"
+        css.append(f".c{k},.c{k} *{{{delay}}}")
+        png = base64.b64encode((LAYERS / f"trace-{k}-{t}.png").read_bytes()).decode(); g = T["get"][0]
+        out = [f'<image width="{T["w"]}" height="{T["h"]}" href="data:image/png;base64,{png}"/>',
+               rect({"x": g["x"] - 1, "y": g["y"] - 1, "w": g["w"] + 3, "h": g["h"] + 1}, f'class="type" fill="{v["card"]}"')]
+        for i, (pl, ic, (ref, *_)) in enumerate(zip(T["plates"], T["plate_icons"], f["trace"])):
             if i:
-                q = L["plates"][i - 1]; x, y0, y1 = pl["x"] + pl["w"] / 2 - 1, q["y"] + q["h"] + 2, pl["y"] - 2
-                over.append(f'<rect x="{x:.2f}" y="{y0:.2f}" width="2" height="{y1-y0:.2f}" fill="{v["acc"]}" opacity=".45"/><rect class="ln l{i}" x="{x:.2f}" y="{y0:.2f}" width="2" height="{y1-y0:.2f}" fill="{v["acc"]}"/>')
-                css.append(f".l{i}{{animation-name:l{i}}}@keyframes l{i}{{0%,{at[i]-5}%{{transform:scaleY(0);opacity:1}}{at[i]}%,88%{{transform:scaleY(1);opacity:1}}95%,100%{{transform:scaleY(1);opacity:0}}}}")
-            on = rect(pl, f'fill="{v["icobg"]}" stroke="{v["acc"]}" stroke-width="1.5"', -.75, 9.5) + glyph(icons[i], ic, v["acc"])
-            over.append(f'<g class="st s{i}">{on}</g>')
-            css.append(f".s{i}{{animation-name:s{i}}}@keyframes s{i}{{0%,{at[i]-1}%{{opacity:0}}{at[i]+4}%,88%{{opacity:1}}95%,100%{{opacity:0}}}}")
-        css.append(".st,.ln{animation-duration:14s;animation-iteration-count:infinite;animation-timing-function:linear}.st{opacity:0}.ln{transform-box:fill-box;transform-origin:top;transform:scaleY(0)}")
-        over.append(rect(L["chip"][0], f'class="hit" fill="none" stroke="{STATUS["Critical"]}" stroke-width="1.5"', 3, 10))
-        css.append(".hit{opacity:0;animation:hit 14s ease-in-out infinite}@keyframes hit{0%,54%{opacity:0}62%,88%{opacity:.9}95%,100%{opacity:0}}")
+                q = T["plates"][i - 1]; x, y0, y1 = pl["x"] + pl["w"] / 2 - 1, q["y"] + q["h"] + 2, pl["y"] - 2
+                line = f'x="{x:.2f}" y="{y0:.2f}" width="2" height="{y1-y0:.2f}" fill="{v["acc"]}"'
+                out.append(f'<rect {line} opacity=".45"/><rect class="ln l{i}" {line}/>')
+            out.append(f'<g class="st s{i}">' + rect(pl, f'fill="{v["icobg"]}" stroke="{v["acc"]}" stroke-width="1.5"', -.75, 9.5) + glyph(ref, ic, v["acc"]) + "</g>")
+        out.append(rect(T["chip"][0], f'class="hit" fill="none" stroke="{STATUS[severity(f["score"])]}" stroke-width="1.5"', 3, 10))
+        over.append(f'<g transform="translate({box["x"]-4:.2f} {box["y"]:.2f})"><g class="p c{k}{"" if k else " first"}">{"".join(out)}</g></g>')
+        if n > 1:  # which of the CVEs is playing
+            dx, dy = box["x"] + box["w"] / 2 + (k - (n - 1) / 2) * 14, box["y"] + box["h"] + (h - box["y"] - box["h"]) / 2
+            over.append(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="2.75" fill="{v["mut"]}" opacity=".45"/><circle class="on c{k}{"" if k else " first"}" cx="{dx:.1f}" cy="{dy:.1f}" r="2.75" fill="{v["acc"]}"/>')
     return css, under, over
 
 def severity_svg(name, t, L):
@@ -275,8 +282,8 @@ def work_svg(name, t, L):
 LAYERS = SRC / ".layers"
 if (LAYERS / "layout.json").exists():
     layout = json.loads((LAYERS / "layout.json").read_text())
-    draw = {"hero": hero_svg, "stat-severity": severity_svg, "stat-months": months_svg, "work": work_svg}
-    for n in sorted({k.rsplit("-", 1)[0] for k in layout}):
+    draw = {"hero": lambda *a: hero_svg(*a, layout), "stat-severity": severity_svg, "stat-months": months_svg, "work": work_svg}
+    for n in sorted({k.rsplit("-", 1)[0] for k in layout if not k.startswith("trace-")}):
         for t in THEMES:
             L = layout[f"{n}-{t}"]; acss, under, over = draw.get(n.replace("-phone", ""), lambda *_: ([], [], []))(n, t, L)
             style = f'<style>{"".join(acss)}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>' if acss else ""
@@ -301,10 +308,13 @@ def hicon(ic, w=24, ext="svg"):
 def head(ic, text): return f"## {hicon(ic)} {text}"
 W = json.loads((SRC / "widths.json").read_text()) if (SRC / "widths.json").exists() else {}
 
-hero_alt = "Krithik Babu P. " + ", ".join(n for n, _ in ROLES) + ". 6 CVEs, 10 advisories, 17 certifications."
+hero_alt = "Krithik Babu P. " + ", ".join(n for n, _ in ROLES) + f". {len(CVES)} CVEs, {ADVISORIES} advisories, 17 certifications. Latest: " + "; ".join(f"{f['cve']}, {f['project']}, {severity(f['score'])} {f['score']:.1f}: " + ", ".join(x[1].strip("`") for x in f["trace"]) for f in LATEST) + "."
 hero = row([pic("hero", 838, hero_alt)])
-links = "\n".join(f"| [{c}]({rec(c)}) | {t} | [advisory]({a}){' · [writeup](' + l + ')' if l else ''} | {s} {n} |" for c, t, _, _, s, n, _, _, a, l in CVES)
-links += "\n" + "\n".join(f"| [{g}]({adv('tomas/needle', g)}) | needle (npm) | {d}, joint credit | {s} |" for g, d, s in NEEDLE)
+def cell(f):
+    ident = f"[{f['cve']}]({rec(f['cve'])})" if f["cve"] else f"[{f['advisory'].rsplit('/', 1)[1]}]({f['advisory']})"
+    more = " · ".join(x for x in (f"[advisory]({f['advisory']})" if f["cve"] and f["advisory"] else "", f"[writeup]({f['writeup']})" if f["writeup"] else "", "joint credit" if f["joint"] else "") if x)
+    return f"| {ident} | {f['project']} | {f['issue']}{' · ' + more if more else ''} | {severity(f['score'])} {f['score']:.1f} |"
+links = "\n".join(cell(f) for f in FINDINGS)
 
 readme = f'''{hero}
 
@@ -314,11 +324,11 @@ readme = f'''{hero}
 
 {head("bug", "Published research")}
 
-{row([pic("stat-severity", 419, f"{TOTAL} published findings: " + ", ".join(f"{n} {s}" for s, n in SEVERITY)), pic("stat-months", 419, "Published findings by month in 2026: " + ", ".join(f"{m} {n}" for m, n in MONTHS))])}
-{row([pic(c.lower(), 419, f"{c}, {t}: {i}. {s} {n}, {w}{', joint credit' if j else ''}.", l or rec(c)) for c, t, _, i, s, n, w, j, a, l in CVES])}
+{row([pic("stat-severity", 419, f"{TOTAL} published findings: " + ", ".join(f"{n} {s}" for s, n in SEVERITY)), pic("stat-months", 419, "Published findings in the last 6 months: " + ", ".join(f"{m} {n}" for m, n in MONTHS))])}
+{row([pic(f["cve"].lower(), 419, f"{f['cve']}, {f['project']}: {f['issue']}. {severity(f['score'])} {f['score']:.1f}", f["writeup"] or rec(f["cve"])) for f in CARDS])}
 
 <details>
-<summary><b>All links, plus 5 High advisories in needle (npm)</b></summary>
+<summary><b>All {TOTAL} findings, with links</b></summary>
 
 <br>
 
@@ -328,7 +338,7 @@ readme = f'''{hero}
 
 </details>
 
-<sub>Scores are CVSS 3.1, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
+<sub>Scores are CVSS 3.1 where available, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
 
 {head("crosshair", "Focus")}
 
