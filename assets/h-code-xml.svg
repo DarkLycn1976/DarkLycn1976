@@ -1,0 +1,16 @@
+<svg
+  class="lucide lucide-code-xml"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="28"
+  viewBox="0 -3.5 24 28"
+  fill="none"
+  stroke="#8b5cf6"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m18 16 4-4-4-4" />
+  <path d="m6 8-4 4 4 4" />
+  <path d="m14.5 4-5 16" />
+</svg>

@@ -1,195 +1,139 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.png">
-  <img alt="Krithik Babu P — Product Security Engineer and vulnerability researcher, Cybrium. Published CVEs include CVE-2026-19264, CVE-2026-161567, CVE-2026-161566 and CVE-2026-58612." src="assets/header-dark.png">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="assets/hero-phone-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
+  <img src="assets/hero-light.png" width="846" alt="Krithik Babu P. Product Security Engineer, Security Researcher, Threat Hunter, Bug Bounty Hunter. Organization: Cybrium. 6 CVEs, 10 advisories, 17 certifications.">
 </picture>
 
-I break application and infrastructure security for a living, and for fun. Six years in offensive security, currently doing product security full-time. Most of my public work is source-level vulnerability research — reading code until I find the bug, then building a proof that it is real.
+<p align="center">
+<a href="https://github.com/cybrium-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-cybrium-dark.png"><img src="assets/link-cybrium-light.png" width="117" alt="Cybrium"></picture></a>
+<a href="https://www.linkedin.com/in/krithik-babu-p"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.png"><img src="assets/link-linkedin-light.png" width="117" alt="LinkedIn"></picture></a>
+<a href="https://hackerone.com/darklycn1976"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-hackerone-dark.png"><img src="assets/link-hackerone-light.png" width="136" alt="HackerOne"></picture></a>
+<a href="https://tryhackme.com/p/DarkLycn1976"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-tryhackme-dark.png"><img src="assets/link-tryhackme-light.png" width="137" alt="TryHackMe"></picture></a>
+</p>
 
-<br>
+**Product Security Engineer, Security Researcher, Threat Hunter and Bug Bounty Hunter.** I find vulnerabilities by reading source code, prove each one with a working test case, and work with maintainers until the fix ships. Six years in security, covering applications, APIs, infrastructure and AI agents.
 
-## Published research
+## <img src="assets/h-bug.svg" width="24" align="top" alt=""> Published research
 
-**6 CVEs · 10 published GitHub advisories**
-
-<table>
-<tr><th align="left">Identifier</th><th align="left">Target</th><th align="left">Issue</th></tr>
-<tr>
-  <td><a href="https://www.cve.org/CVERecord?id=CVE-2026-19264"><b>CVE&#8209;2026&#8209;19264</b></a><br><sub><b>Critical</b> 9.8</sub></td>
-  <td>Postiz</td>
-  <td>Unauthenticated path traversal &rarr; full instance takeover<br><sub><a href="https://github.com/DarkLycn1976/CVE-2026-19264">technical writeup</a> · <a href="https://github.com/gitroomhq/postiz-app/security/advisories/GHSA-4hgh-5rhf-4qpm">advisory</a> · CWE&#8209;22</sub></td>
-</tr>
-<tr>
-  <td><a href="https://www.cve.org/CVERecord?id=CVE-2026-161567"><b>CVE&#8209;2026&#8209;161567</b></a><br><sub><b>Critical</b> 9.8</sub></td>
-  <td>Magic</td>
-  <td>Hyperlambda whitelist sandbox escape<br><sub><a href="https://github.com/polterguy/magic/security/advisories/GHSA-676g-993x-523x">advisory</a> · CWE&#8209;863</sub></td>
-</tr>
-<tr>
-  <td><a href="https://www.cve.org/CVERecord?id=CVE-2026-161566"><b>CVE&#8209;2026&#8209;161566</b></a><br><sub><b>High</b> 7.5</sub></td>
-  <td>MQTT.js</td>
-  <td>Repeated CONNACK property &rarr; remote crash of the Node.js process<br><sub><a href="https://github.com/mqttjs/MQTT.js/security/advisories/GHSA-8x5f-r7g6-h43w">advisory</a> · CWE&#8209;1287 · joint credit</sub></td>
-</tr>
-<tr>
-  <td><a href="https://www.cve.org/CVERecord?id=CVE-2026-58612"><b>CVE&#8209;2026&#8209;58612</b></a><br><sub><b>High</b> 7.4</sub></td>
-  <td>Microsoft PowerShell</td>
-  <td>Server-side request forgery &rarr; information disclosure<br><sub><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-58612">MSRC</a> · CWE&#8209;918 · joint credit</sub></td>
-</tr>
-<tr>
-  <td><a href="https://www.cve.org/CVERecord?id=CVE-2026-86022"><b>CVE&#8209;2026&#8209;86022</b></a><br><sub><b>High</b> 7.0</sub></td>
-  <td>VNote</td>
-  <td>Argument injection &rarr; arbitrary command execution<br><sub><a href="https://github.com/vnotex/vnote/security/advisories/GHSA-6m2r-wm6v-c8qp">advisory</a> · CWE&#8209;88</sub></td>
-</tr>
-<tr>
-  <td><a href="https://www.cve.org/CVERecord?id=CVE-2026-103258"><b>CVE&#8209;2026&#8209;103258</b></a><br><sub><b>Medium</b> 6.8</sub></td>
-  <td>n8n</td>
-  <td>Filter bypass through unescaped query parameters<br><sub><a href="https://github.com/n8n-io/n8n/security/advisories/GHSA-5pg9-2vqx-r6jm">advisory</a> · CWE&#8209;943</sub></td>
-</tr>
-</table>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stat-severity-dark.png"><img src="assets/stat-severity-light.png" width="414" alt="11 published findings: 2 Critical, 8 High, 1 Medium"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stat-months-dark.png"><img src="assets/stat-months-light.png" width="414" alt="Published findings by month in 2026: Jul 1, Aug 2, Sep 1, Oct 0, Nov 0, Dec 7"></picture>
+</p>
+<p align="center">
+<a href="https://github.com/DarkLycn1976/CVE-2026-19264"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cve-2026-19264-dark.png"><img src="assets/cve-2026-19264-light.png" width="414" alt="CVE-2026-19264, Postiz: Path traversal without login, up to full instance takeover. Critical 9.8, CWE-22."></picture></a>
+<a href="https://www.cve.org/CVERecord?id=CVE-2026-161567"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cve-2026-161567-dark.png"><img src="assets/cve-2026-161567-light.png" width="414" alt="CVE-2026-161567, Magic: Hyperlambda whitelist sandbox escape. Critical 9.8, CWE-863."></picture></a>
+<a href="https://www.cve.org/CVERecord?id=CVE-2026-161566"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cve-2026-161566-dark.png"><img src="assets/cve-2026-161566-light.png" width="414" alt="CVE-2026-161566, MQTT.js: A repeated CONNACK property crashes the process. High 7.5, CWE-1287, joint credit."></picture></a>
+<a href="https://www.cve.org/CVERecord?id=CVE-2026-58612"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cve-2026-58612-dark.png"><img src="assets/cve-2026-58612-light.png" width="414" alt="CVE-2026-58612, Microsoft PowerShell: Server-side request forgery that discloses information. High 7.4, CWE-918, joint credit."></picture></a>
+<a href="https://www.cve.org/CVERecord?id=CVE-2026-86022"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cve-2026-86022-dark.png"><img src="assets/cve-2026-86022-light.png" width="414" alt="CVE-2026-86022, VNote: Argument injection, up to arbitrary command execution. High 7.0, CWE-88."></picture></a>
+<a href="https://www.cve.org/CVERecord?id=CVE-2026-103258"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cve-2026-103258-dark.png"><img src="assets/cve-2026-103258-light.png" width="414" alt="CVE-2026-103258, n8n: Filter bypass through unescaped query parameters. Medium 6.8, CWE-943."></picture></a>
+</p>
 
 <details>
-<summary><b>needle (npm)</b> — 5 more High advisories, joint credit</summary>
+<summary><b>All links, plus 5 High advisories in needle (npm)</b></summary>
 
 <br>
 
-| Advisory | Issue | Severity |
-|---|---|---|
-| [GHSA-m58p-h32q-vphv](https://github.com/tomas/needle/security/advisories/GHSA-m58p-h32q-vphv) | Same-host and same-protocol redirect limits can be bypassed | High 8.6 |
-| [GHSA-9fjh-4w4v-mcv2](https://github.com/tomas/needle/security/advisories/GHSA-9fjh-4w4v-mcv2) | Multipart field injection through non-Latin-1 field names | High 7.5 |
-| [GHSA-44cv-3grx-wh7f](https://github.com/tomas/needle/security/advisories/GHSA-44cv-3grx-wh7f) | A redirect or digest request can crash the process | High 7.5 |
-| [GHSA-4vwm-7h25-c43r](https://github.com/tomas/needle/security/advisories/GHSA-4vwm-7h25-c43r) | A small compressed response can crash the process | High 7.5 |
-| [GHSA-v84f-5gh4-4x6q](https://github.com/tomas/needle/security/advisories/GHSA-v84f-5gh4-4x6q) | TLS options of one request persist on a shared agent | High 7.4 |
+| ID | Project | Details | Severity |
+|---|---|---|---|
+| [CVE-2026-19264](https://www.cve.org/CVERecord?id=CVE-2026-19264) | Postiz | [advisory](https://github.com/gitroomhq/postiz-app/security/advisories/GHSA-4hgh-5rhf-4qpm) · [writeup](https://github.com/DarkLycn1976/CVE-2026-19264) | Critical 9.8 |
+| [CVE-2026-161567](https://www.cve.org/CVERecord?id=CVE-2026-161567) | Magic | [advisory](https://github.com/polterguy/magic/security/advisories/GHSA-676g-993x-523x) | Critical 9.8 |
+| [CVE-2026-161566](https://www.cve.org/CVERecord?id=CVE-2026-161566) | MQTT.js | [advisory](https://github.com/mqttjs/MQTT.js/security/advisories/GHSA-8x5f-r7g6-h43w) | High 7.5 |
+| [CVE-2026-58612](https://www.cve.org/CVERecord?id=CVE-2026-58612) | Microsoft PowerShell | [advisory](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-58612) | High 7.4 |
+| [CVE-2026-86022](https://www.cve.org/CVERecord?id=CVE-2026-86022) | VNote | [advisory](https://github.com/vnotex/vnote/security/advisories/GHSA-6m2r-wm6v-c8qp) | High 7.0 |
+| [CVE-2026-103258](https://www.cve.org/CVERecord?id=CVE-2026-103258) | n8n | [advisory](https://github.com/n8n-io/n8n/security/advisories/GHSA-5pg9-2vqx-r6jm) | Medium 6.8 |
+| [GHSA-m58p-h32q-vphv](https://github.com/tomas/needle/security/advisories/GHSA-m58p-h32q-vphv) | needle (npm) | Same-host and same-protocol redirect limits can be bypassed, joint credit | High 8.6 |
+| [GHSA-9fjh-4w4v-mcv2](https://github.com/tomas/needle/security/advisories/GHSA-9fjh-4w4v-mcv2) | needle (npm) | Multipart field injection through non-Latin-1 field names, joint credit | High 7.5 |
+| [GHSA-44cv-3grx-wh7f](https://github.com/tomas/needle/security/advisories/GHSA-44cv-3grx-wh7f) | needle (npm) | A redirect or digest request can crash the process, joint credit | High 7.5 |
+| [GHSA-4vwm-7h25-c43r](https://github.com/tomas/needle/security/advisories/GHSA-4vwm-7h25-c43r) | needle (npm) | A small compressed response can crash the process, joint credit | High 7.5 |
+| [GHSA-v84f-5gh4-4x6q](https://github.com/tomas/needle/security/advisories/GHSA-v84f-5gh4-4x6q) | needle (npm) | TLS options of one request persist on a shared agent, joint credit | High 7.4 |
 
 </details>
 
 <sub>Scores are CVSS 3.1, from the CVE record or, where there is no CVE, the advisory. Further advisories are in coordinated disclosure and will be listed once public.</sub>
 
-**Papers** — *Growing Threats of Cyber Security: Protecting Yourself in a Digital World*, IEEE ICNWC 2023.
+## <img src="https://github.com/cybrium-ai.png?size=64" width="26" align="top" alt=""> Cybrium
 
-<br>
+<p align="center">
+<a href="https://github.com/cybrium-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cybrium-dark.png"><img src="assets/cybrium-light.png" width="414" alt="Cybrium, my org. AI security for agents, code, cloud and industrial systems."></picture></a>
+<a href="https://github.com/cybrium-ai/cyscan"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-cyscan-dark.png"><img src="assets/cy-cyscan-light.png" width="414" alt="cyscan: Code scanner for source, dependencies and secrets"></picture></a>
+<a href="https://github.com/cybrium-ai/cyweb"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-cyweb-dark.png"><img src="assets/cy-cyweb-light.png" width="414" alt="cyweb: Web vulnerability scanner in Rust, with SARIF output for CI/CD"></picture></a>
+<a href="https://github.com/cybrium-ai/cyprobe"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-cyprobe-dark.png"><img src="assets/cy-cyprobe-light.png" width="414" alt="cyprobe: OT/SCADA network discovery and device fingerprinting"></picture></a>
+<a href="https://github.com/cybrium-ai/mcp-server"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-mcp-server-dark.png"><img src="assets/cy-mcp-server-light.png" width="414" alt="mcp-server: Cybrium scanners as MCP tools for Claude, Cursor and Windsurf"></picture></a>
+<a href="https://github.com/cybrium-ai/vscode-cybrium"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cy-vscode-cybrium-dark.png"><img src="assets/cy-vscode-cybrium-light.png" width="414" alt="vscode-cybrium: Real-time code, dependency and secrets scanning in VS Code"></picture></a>
+</p>
 
-## Cybrium
+## <img src="assets/h-crosshair.svg" width="24" align="top" alt=""> Focus
 
-<table>
-<tr>
-<td width="96" align="center" valign="middle"><a href="https://github.com/cybrium-ai"><img src="https://github.com/cybrium-ai.png?size=128" width="64" alt="Cybrium logo"></a></td>
-<td valign="middle">
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-source-dark.png"><img src="assets/focus-source-light.png" width="414" alt="Source-level audits: Path traversal, injection, deserialization, SSRF, supply chain and CI/CD attack paths"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-appsec-dark.png"><img src="assets/focus-appsec-light.png" width="414" alt="Application and API: IDOR, auth bypass, business logic, request smuggling, cache poisoning, OAuth"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-ai-dark.png"><img src="assets/focus-ai-light.png" width="414" alt="AI and agent security: Prompt injection and XPIA, agent tool permissions, MCP server security"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-redteam-dark.png"><img src="assets/focus-redteam-light.png" width="414" alt="Red team and Active Directory: Enumeration, privilege escalation, persistence, cross-trust and inter-forest attacks"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-web3-dark.png"><img src="assets/focus-web3-light.png" width="274" alt="Web3 contracts: Smart contract auditing"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-mobile-dark.png"><img src="assets/focus-mobile-light.png" width="274" alt="Android and iOS: Mobile app assessment"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/focus-cloud-dark.png"><img src="assets/focus-cloud-light.png" width="274" alt="Cloud: IAM and misconfiguration"></picture>
+</p>
 
-**[Cybrium](https://cybrium.ai)** · [@cybrium-ai](https://github.com/cybrium-ai)<br>My org. AI security for agents, code, cloud and industrial systems.
+## <img src="assets/h-list-checks.svg" width="24" align="top" alt=""> How I work
 
-</td>
-</tr>
-</table>
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/how-prove-dark.png"><img src="assets/how-prove-light.png" width="274" alt="Prove it or drop it. Every report ships with a reliable, minimised PoC and a control case."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/how-vendor-dark.png"><img src="assets/how-vendor-light.png" width="274" alt="Vendor first. Coordinated disclosure. Nothing is published before a fix ships."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/how-root-dark.png"><img src="assets/how-root-light.png" width="274" alt="Root cause over symptom. A report explains why the bug exists and what the correct fix is."></picture>
+</p>
 
-| Open source from Cybrium | What it does |
-|---|---|
-| [**cyscan**](https://github.com/cybrium-ai/cyscan) | Code scanner: SAST, dependencies and secrets |
-| [**cyweb**](https://github.com/cybrium-ai/cyweb) | Web vulnerability scanner in Rust, with SARIF output for CI/CD |
-| [**cyprobe**](https://github.com/cybrium-ai/cyprobe) | OT/SCADA network discovery and device fingerprinting |
-| [**mcp-server**](https://github.com/cybrium-ai/mcp-server) | Cybrium scanners as MCP tools for Claude, Cursor and Windsurf |
+## <img src="assets/h-briefcase-business.svg" width="24" align="top" alt=""> Background
 
-<br>
-
-## Focus
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**Source-level audits**<br>
-Path traversal · injection · deserialization · authn/authz boundaries · SSRF · supply-chain and CI/CD attack paths
-
-**Application & API**<br>
-IDOR · auth bypass · business logic · request smuggling · cache poisoning · OAuth and session handling
-
-</td>
-<td width="50%" valign="top">
-
-**AI & agent security**<br>
-Prompt injection and XPIA · agent tool-permission boundaries · MCP server security
-
-**Red team & Active Directory**<br>
-Enumeration · privilege escalation · persistence · cross-trust and inter-forest attacks
-
-</td>
-</tr>
-</table>
-
-Also: Web3 contract auditing, Android/iOS assessment, cloud IAM and misconfiguration.
-
-<br>
-
-## How I work
-
-> **Prove it or drop it.** Every report ships with a reliable, minimised PoC and a control case. No theoretical findings.
->
-> **Vendor first.** Coordinated disclosure, no deadlines, nothing published before a fix ships.
->
-> **Root cause over symptom.** A report should explain why the bug exists and what the correct fix is.
-
-<br>
-
-## Background
-
-<table>
-<tr><td><b>Product Security Engineer</b></td><td><sub>2025 &ndash; present · remote</sub></td></tr>
-<tr><td><b>Security Engineer</b> — Vault Infosec</td><td><sub>2024 &ndash; 2025</sub></td></tr>
-<tr><td><b>Trainee Security Engineer</b> — Auriseg</td><td><sub>2023 &ndash; 2024</sub></td></tr>
-</table>
+<p align="center">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/work-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="assets/work-phone-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/work-dark.png">
+  <img src="assets/work-light.png" width="832" alt="Product Security Engineer, Remote, 2025 to present; Security Engineer, Vault Infosec, 2024 to 2025; Trainee Security Engineer, Auriseg, 2023 to 2024">
+</picture>
+</p>
 
 Web, API, mobile and thick-client VAPT · network VA and configuration audits · secure source-code review, automated and manual · DevSecOps. Contributed to **SEBI CSCRF** and **CERT&#8209;In empanelled** engagements.
 
-<details>
-<summary><b>Certifications</b> — CRTP · PNPT · PT1 · eJPT · CEH Practical <sub>(17 total)</sub></summary>
-
-<br>
-
-| | |
-|---|---|
-| **CRTP** | Certified Red Team Professional — Altered Security |
-| **PNPT** | Practical Network Penetration Tester — TCM Security |
-| **PT1** | Jr Penetration Tester — TryHackMe |
-| **eJPT** | eLearnSecurity Junior Penetration Tester |
-| **CEH (Practical)** | EC-Council |
-
-</details>
-
-<details>
-<summary><b>Community & CTF</b></summary>
-
-<br>
-
-- 🏆 **1st place — Enigma Expedition 2024**, ISACA Chennai Chapter · Team Dark Vengeance
-- 🥇 ServiceNow CTF winner · CloudSEK top 3 — **NULLCON Goa 2025**
-- 🎤 Member, **BSides Bangalore** · organiser, CyberHawkCTF 2023 (published TryHackMe room)
-- 📍 VulnCon · BSides Bangalore & Ahmedabad · NULLCON Goa · Seasides · CSA Bangalore · ISACA Chennai · CSEC Chennai
-
-</details>
-
-<br>
-
-## My repositories
-
-| Repository | What it is |
-|---|---|
-| [**CEH-Practical-Notes-and-Tools**](https://github.com/DarkLycn1976/CEH-Practical-Notes-and-Tools) <br> <img src="https://img.shields.io/github/stars/DarkLycn1976/CEH-Practical-Notes-and-Tools?style=flat-square&label=stars&color=6d28d9" alt="GitHub stars"> | The notes and cheatsheet I used in the CEH Practical exam |
-| [**INFO3NUM**](https://github.com/DarkLycn1976/INFO3NUM) <br> <img src="https://img.shields.io/github/stars/DarkLycn1976/INFO3NUM?style=flat-square&label=stars&color=6d28d9" alt="GitHub stars"> | Command-line enumeration for networks, web apps, OSINT and cryptography |
-| [**CVE-2026-19264**](https://github.com/DarkLycn1976/CVE-2026-19264) | Writeup of the Postiz takeover: decode-order bypass, escalation and the upstream fix |
-
-<br>
-
-## Tooling
-
-`Burp Suite Pro` `Ghidra` `Frida` `Objection` `MobSF` `jadx` `Foundry` `Semgrep` `Checkmarx` `nuclei` `Nessus` `Nmap` `Wireshark`
-
-`Python` `Go` `Rust` `TypeScript` `Solidity` `Bash`
-
-<br>
-
----
+## <img src="assets/h-graduation-cap.svg" width="24" align="top" alt=""> Certifications
 
 <p align="center">
-  <a href="https://github.com/cybrium-ai"><img src="https://img.shields.io/badge/Cybrium-6D28D9?style=flat-square&logo=github&logoColor=white" alt="Cybrium on GitHub" /></a>
-  &nbsp;<a href="https://www.linkedin.com/in/krithik-babu-p"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-  &nbsp;<a href="https://hackerone.com/darklycn1976"><img src="https://img.shields.io/badge/HackerOne-494649?style=flat-square&logo=hackerone&logoColor=white" alt="HackerOne" /></a>
-  &nbsp;<a href="https://tryhackme.com/p/DarkLycn1976"><img src="https://img.shields.io/badge/TryHackMe-212C42?style=flat-square&logo=tryhackme&logoColor=white" alt="TryHackMe" /></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/cert-crtp-dark.png"><img src="assets/cert-crtp-light.png" width="158" alt="CRTP: Certified Red Team Professional, Altered Security"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/cert-pnpt-dark.png"><img src="assets/cert-pnpt-light.png" width="158" alt="PNPT: Practical Network Penetration Tester, TCM Security"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/cert-pt1-dark.png"><img src="assets/cert-pt1-light.png" width="158" alt="PT1: Jr Penetration Tester, TryHackMe"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/cert-ejpt-dark.png"><img src="assets/cert-ejpt-light.png" width="158" alt="eJPT: eLearnSecurity Junior Penetration Tester, INE"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/cert-ceh-dark.png"><img src="assets/cert-ceh-light.png" width="158" alt="CEH Practical: Certified Ethical Hacker (Practical), EC-Council"></picture>
+</p>
+
+<p align="center"><sub>5 of 17 certifications</sub></p>
+
+## <img src="assets/h-trophy.svg" width="24" align="top" alt=""> Community and CTF
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-enigma-dark.png"><img src="assets/comm-enigma-light.png" width="274" alt="1st place: Enigma Expedition 2024, ISACA Chennai"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-servicenow-dark.png"><img src="assets/comm-servicenow-light.png" width="274" alt="CTF winner: ServiceNow CTF, NULLCON Goa 2025"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-cloudsek-dark.png"><img src="assets/comm-cloudsek-light.png" width="274" alt="Top 3: CloudSEK, NULLCON Goa 2025"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-bsides-dark.png"><img src="assets/comm-bsides-light.png" width="274" alt="Member: BSides Bangalore"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-cyberhawk-dark.png"><img src="assets/comm-cyberhawk-light.png" width="274" alt="Organiser: CyberHawkCTF 2023, now a TryHackMe room"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/comm-ieee-dark.png"><img src="assets/comm-ieee-light.png" width="274" alt="Published paper: Growing Threats of Cyber Security, IEEE ICNWC 2023"></picture>
+</p>
+
+<img src="assets/h-map-pin.svg" width="16" align="top" alt=""> VulnCon · BSides Bangalore and Ahmedabad · NULLCON Goa · Seasides · CSA Bangalore · ISACA Chennai · CSEC Chennai
+
+## <img src="assets/h-code-xml.svg" width="24" align="top" alt=""> My repositories
+
+<p align="center">
+<a href="https://github.com/DarkLycn1976/CEH-Practical-Notes-and-Tools"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-ceh-notes-dark.png"><img src="assets/repo-ceh-notes-light.png" width="274" alt="CEH Practical notes: Exam cheatsheet and tools, 70+ stars"></picture></a>
+<a href="https://github.com/DarkLycn1976/INFO3NUM"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-info3num-dark.png"><img src="assets/repo-info3num-light.png" width="274" alt="INFO3NUM: Enumeration for networks, web apps and OSINT"></picture></a>
+<a href="https://github.com/DarkLycn1976/CVE-2026-19264"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/repo-writeup-dark.png"><img src="assets/repo-writeup-light.png" width="274" alt="Postiz writeup: From one request to full takeover, and the fix"></picture></a>
+</p>
+
+## <img src="assets/h-wrench.svg" width="24" align="top" alt=""> Tools and languages
+
+<p align="center">
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-reversing-dark.png"><img src="assets/tools-reversing-light.png" width="414" alt="Reversing and mobile: Ghidra, Frida, Objection, MobSF, jadx"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-web-dark.png"><img src="assets/tools-web-light.png" width="414" alt="Web and network: Burp Suite, nuclei, Nessus, Nmap, Wireshark"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-code-dark.png"><img src="assets/tools-code-light.png" width="414" alt="Code and contracts: Semgrep, Checkmarx, Foundry"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/tools-languages-dark.png"><img src="assets/tools-languages-light.png" width="414" alt="Languages: Python, Go, Rust, TypeScript, Solidity, Bash"></picture>
 </p>
