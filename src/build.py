@@ -42,8 +42,7 @@ MONTHS = [("Jul", 1), ("Aug", 2), ("Sep", 1), ("Oct", 0), ("Nov", 0), ("Dec", 7)
 SEVERITY = [(s, sum(c[4] == s for c in CVES) + sum(n[2].startswith(s) for n in NEEDLE)) for s in ("Critical", "High", "Medium")]
 TOTAL = sum(n for _, n in SEVERITY)
 assert TOTAL == sum(n for _, n in MONTHS) == len(CVES) + len(NEEDLE)
-SOCIAL = [("cybrium", "Cybrium", "logo/cybrium.png", GH + "cybrium-ai"),
-          ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
+SOCIAL = [("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
           ("hackerone", "HackerOne", "logo/hackerone.svg#1f2328#f0f6fc", "https://hackerone.com/darklycn1976"),
           ("tryhackme", "TryHackMe", "logo/tryhackme.png", "https://tryhackme.com/p/DarkLycn1976")]
 FOCUS = [("source", "Source-level audits", "ui/code-xml.svg", "Path traversal, injection, deserialization, SSRF, supply chain and CI/CD attack paths"),
@@ -124,7 +123,7 @@ for t in THEMES:
     steps = "".join(f'<li>{plate(i, t, 34)}<span><b>{e(a)}</b><i>{e(b)}</i></span></li>' for i, a, b in trace)
     nums = "".join(f'<span class="n">{icon(i, 17, t, THEMES[t]["acc"])}<b>{a}</b> {b}</span>' for i, a, b in [("ui/bug.svg", len(CVES), "CVEs"), ("ui/shield-alert.svg", ADVISORIES, "advisories"), ("ui/badge-check.svg", 17, "certifications")])
     roles = "".join(f"<li>{icon(i, 19, t)}{n}</li>" for n, i in ROLES)
-    who = f'<h1>Krithik Babu P</h1><ul class="roles">{roles}</ul><div class="nums">{nums}</div><div class="org">{icon("logo/cybrium.png", 24, t)}<b>Cybrium</b><em>@cybrium-ai</em></div>'
+    who = f'<h1>Krithik Babu P</h1><ul class="roles">{roles}</ul><div class="nums">{nums}</div>'
     tr = f'<div class="trace"><h3><b>CVE-2026-19264</b><span class="chip critical">Critical 9.8</span></h3><ol>{steps}</ol></div>'
     shot("hero", t, f'<div class="hero">{"<div class=who>" + who + "</div>"}{tr}</div>')
     shot("hero-phone", t, f'<div class="hero phone"><div class="who">{who}</div></div>')
@@ -174,13 +173,12 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .work.down{width:414px;flex-direction:column;gap:20px;padding:18px}.work.down li{display:flex;gap:14px;align-items:center}.work.down b{margin-top:0;font-size:18px}.work.down li:not(:last-child):before{left:22px;right:auto;width:2px;height:auto;top:62px;bottom:-14px}
 .pill{display:flex;align-items:center;gap:9px;height:42px;padding:0 16px 0 13px;border-radius:21px}.pill b{font-size:15px}
 .hero{width:846px;height:316px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(circle 250px at 74% 34%,var(--moon) 0,var(--moon) 55%,transparent 100%),var(--hero);display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 32px}
-.hero h1{font:600 42px/1.1 "Fira Code",monospace;letter-spacing:-1.5px;white-space:nowrap}.roles{list-style:none;display:grid;grid-template-columns:auto auto;justify-content:start;gap:10px 16px;margin-top:18px;font-size:16px;font-weight:700;white-space:nowrap}.roles li{display:flex;align-items:center;gap:8px}
-.nums{display:flex;gap:18px;margin-top:20px;font-size:15px;color:var(--mut)}.n{display:flex;align-items:center;gap:6px;white-space:nowrap}.n b{color:var(--fg)}
-.org{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:8px 14px 8px 10px;border-radius:10px;border:1px solid var(--acc);background:var(--accbg);font-size:15.5px}.org em{color:var(--mut)}
+.hero h1{font:600 42px/1.1 "Fira Code",monospace;letter-spacing:-1.5px;white-space:nowrap}.roles{list-style:none;display:grid;grid-template-columns:auto auto;justify-content:start;gap:13px 16px;margin-top:22px;font-size:16px;font-weight:700;white-space:nowrap}.roles li{display:flex;align-items:center;gap:8px}
+.nums{display:flex;gap:18px;margin-top:24px;font-size:15px;color:var(--mut)}.n{display:flex;align-items:center;gap:6px;white-space:nowrap}.n b{color:var(--fg)}
 .trace{width:352px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px 14px}.trace h3{display:flex;justify-content:space-between;align-items:center;font:600 14.5px "Fira Code",monospace;margin-bottom:12px}
 .trace li{list-style:none;display:flex;gap:12px;align-items:center;position:relative;padding-bottom:13px}.trace li:last-child{padding-bottom:0}.trace li:not(:last-child):after{content:"";position:absolute;left:16px;top:36px;bottom:2px;width:2px;background:var(--acc);opacity:.45}
 .trace li b{display:block;font-size:14.5px;line-height:1.2}.trace li:first-child b{font:500 13.5px/1.25 "Fira Code",monospace}.trace li i{display:block;font-size:13px;color:var(--mut);margin-top:1px}
-.phone{width:420px;height:290px;padding:0 24px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone h1{font-size:38px}.phone .roles{font-size:15px;gap:9px 14px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
+.phone{width:420px;height:232px;padding:0 24px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone h1{font-size:38px}.phone .roles{font-size:15px;gap:9px 14px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
 """
 for t, v in THEMES.items():
     css += f".{t}{{" + "".join(f"--{k}:{x};" for k, x in v.items() if isinstance(x, str)) + "}"
@@ -213,7 +211,7 @@ def wide(name, w, alt):
   <source media="(prefers-color-scheme: dark)" srcset="assets/{name}-dark.png">
   <img src="assets/{name}-light.png" width="{w}" alt="{e(alt)}">
 </picture>'''
-hero_alt = "Krithik Babu P. " + ", ".join(n for n, _ in ROLES) + ". Organization: Cybrium. 6 CVEs, 10 advisories, 17 certifications."
+hero_alt = "Krithik Babu P. " + ", ".join(n for n, _ in ROLES) + ". 6 CVEs, 10 advisories, 17 certifications."
 hero = wide("hero", 846, hero_alt)
 links = "\n".join(f"| [{c}]({rec(c)}) | {t} | [advisory]({a}){' · [writeup](' + l + ')' if l else ''} | {s} {n} |" for c, t, _, _, s, n, _, _, a, l in CVES)
 links += "\n" + "\n".join(f"| [{g}]({adv('tomas/needle', g)}) | needle (npm) | {d}, joint credit | {s} |" for g, d, s in NEEDLE)

@@ -2,11 +2,10 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-phone-dark.png">
   <source media="(max-width: 600px)" srcset="assets/hero-phone-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <img src="assets/hero-light.png" width="846" alt="Krithik Babu P. Product Security Engineer, Security Researcher, Threat Hunter, Bug Bounty Hunter. Organization: Cybrium. 6 CVEs, 10 advisories, 17 certifications.">
+  <img src="assets/hero-light.png" width="846" alt="Krithik Babu P. Product Security Engineer, Security Researcher, Threat Hunter, Bug Bounty Hunter. 6 CVEs, 10 advisories, 17 certifications.">
 </picture>
 
 <p align="center">
-<a href="https://github.com/cybrium-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-cybrium-dark.png"><img src="assets/link-cybrium-light.png" width="117" alt="Cybrium"></picture></a>
 <a href="https://www.linkedin.com/in/krithik-babu-p"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.png"><img src="assets/link-linkedin-light.png" width="117" alt="LinkedIn"></picture></a>
 <a href="https://hackerone.com/darklycn1976"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-hackerone-dark.png"><img src="assets/link-hackerone-light.png" width="136" alt="HackerOne"></picture></a>
 <a href="https://tryhackme.com/p/DarkLycn1976"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-tryhackme-dark.png"><img src="assets/link-tryhackme-light.png" width="137" alt="TryHackMe"></picture></a>
