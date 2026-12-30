@@ -1,0 +1,587 @@
+{
+ "CVE-2026-162147": {
+  "project": "needle",
+  "places": [
+   {
+    "art": "hostile",
+    "name": "Attacker's server"
+   },
+   {
+    "art": "app",
+    "name": "needle"
+   },
+   {
+    "art": "process",
+    "name": "Your Node.js app"
+   }
+  ],
+  "steps": [
+   {
+    "from": 1,
+    "to": 0,
+    "wire": "needle.get(url, { follow_max: 1 })",
+    "text": "An app fetches an address and is willing to follow a redirect."
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "302  Location: foo:[",
+    "text": "The server answers with a redirect to a strange address."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "new URL() accepts, url.parse() throws",
+    "text": "One parser accepts it. The next one throws, one line after the try block.",
+    "mark": [
+     1,
+     "bad",
+     "Throws"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "Uncaught ERR_INVALID_URL",
+    "text": "The error goes around the callback, and the whole app exits.",
+    "mark": [
+     2,
+     "bad",
+     "Stopped"
+    ]
+   }
+  ],
+  "after": "The callback receives the error, and the app keeps running."
+ },
+ "CVE-2026-162146": {
+  "project": "needle",
+  "places": [
+   {
+    "art": "hostile",
+    "name": "Attacker's server"
+   },
+   {
+    "art": "app",
+    "name": "needle"
+   },
+   {
+    "art": "process",
+    "name": "Your Node.js app"
+   }
+  ],
+  "steps": [
+   {
+    "from": 1,
+    "to": 0,
+    "wire": "needle.get(url, callback)",
+    "text": "An app makes an ordinary request, with no special options."
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "Content-Encoding: br, 854 bytes",
+    "text": "The server answers with 854 bytes of compressed data."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "limit: 536,870,888 characters",
+    "text": "Unpacked, it is just over the longest text Node.js can hold.",
+    "mark": [
+     1,
+     "bad",
+     "Throws"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "Cannot create a string longer than 0x1fffffe8",
+    "text": "Nothing catches the error, so the whole app exits.",
+    "mark": [
+     2,
+     "bad",
+     "Stopped"
+    ]
+   }
+  ],
+  "after": "ERR_STRING_TOO_LONG reaches the callback, and the app keeps running."
+ },
+ "CVE-2026-162148": {
+  "project": "needle",
+  "places": [
+   {
+    "art": "internal",
+    "name": "Old internal server"
+   },
+   {
+    "art": "app",
+    "name": "App with needle"
+   },
+   {
+    "art": "attacker",
+    "name": "Someone in between"
+   }
+  ],
+  "steps": [
+   {
+    "from": 1,
+    "to": 0,
+    "wire": "{ agent, rejectUnauthorized: false }",
+    "text": "One request skips the certificate check, for one old server.",
+    "mark": [
+     0,
+     "ok",
+     "Connected"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "agent.options.rejectUnauthorized = false",
+    "text": "needle saves that choice in the agent every request shares."
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "GET https://api.payments.example/",
+    "text": "The next request goes to a payment service and should be checked."
+   },
+   {
+    "from": 2,
+    "to": 1,
+    "wire": "any certificate: accepted, 200",
+    "text": "Someone in between answers with their own certificate, and the app trusts it.",
+    "mark": [
+     1,
+     "bad",
+     "Fooled"
+    ]
+   }
+  ],
+  "after": "The choice stays with the one request, and the false certificate is rejected."
+ },
+ "CVE-2026-162145": {
+  "project": "needle",
+  "places": [
+   {
+    "art": "hostile",
+    "name": "Attacker's server"
+   },
+   {
+    "art": "app",
+    "name": "App with needle"
+   },
+   {
+    "art": "internal",
+    "name": "Internal service"
+   }
+  ],
+  "steps": [
+   {
+    "from": 1,
+    "to": 0,
+    "wire": "{ follow_if_same_host: true }",
+    "text": "An app fetches a user's address, and allows redirects on the same host only."
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "Location: /<TAB>/localhost:9000/",
+    "text": "The server answers with a redirect that has a tab in it."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "check: same host, go ahead",
+    "text": "The check sees a path on the same host and lets it through.",
+    "mark": [
+     1,
+     "ok",
+     "Passed"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "GET http://localhost:9000/",
+    "text": "The next parser deletes the tab, so the request goes to an internal address.",
+    "mark": [
+     2,
+     "bad",
+     "Reached"
+    ]
+   }
+  ],
+  "after": "One parser does both jobs, and the redirect is refused."
+ },
+ "CVE-2026-162144": {
+  "project": "needle",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Attacker"
+   },
+   {
+    "art": "app",
+    "name": "App with needle"
+   },
+   {
+    "art": "server",
+    "name": "Receiving server"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "noteĢčĊContent-Disposition: …",
+    "text": "An attacker chooses the name of a form field, with unusual letters in it."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "Ģ = U+0122, sent as 22 = \"",
+    "text": "needle escapes real quotes, then cuts each letter to one byte. Ģ becomes a quote.",
+    "mark": [
+     1,
+     "ok",
+     "Escaped"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "name=\"role\"  admin",
+    "text": "The request now carries a header the app never wrote."
+   },
+   {
+    "from": 2,
+    "to": 2,
+    "wire": "role=admin",
+    "text": "A server that reads forms with formidable 2 gets admin instead of user.",
+    "mark": [
+     2,
+     "bad",
+     "Misled"
+    ]
+   }
+  ],
+  "after": "The name is encoded first, and role stays user."
+ },
+ "CVE-2026-161566": {
+  "project": "MQTT.js",
+  "places": [
+   {
+    "art": "hostile",
+    "name": "Attacker's broker"
+   },
+   {
+    "art": "app",
+    "name": "MQTT.js"
+   },
+   {
+    "art": "process",
+    "name": "Your Node.js app"
+   }
+  ],
+  "steps": [
+   {
+    "from": 1,
+    "to": 0,
+    "wire": "CONNECT, MQTT 5",
+    "text": "An app connects to a broker that an attacker controls."
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "20 09 00 00 06 13 00 05 13 00 06",
+    "text": "The broker answers with 11 bytes. One setting, Server Keep Alive, is in there twice."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "[5, 6] * 1000 = NaN",
+    "text": "The library keeps both values, and its own check throws.",
+    "mark": [
+     1,
+     "bad",
+     "Throws"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "uncaught exception, exit code 1",
+    "text": "Nothing catches the error, so the whole app exits.",
+    "mark": [
+     2,
+     "bad",
+     "Stopped"
+    ]
+   }
+  ],
+  "after": "The reply is refused with a normal error, and the client reconnects."
+ },
+ "CVE-2026-161567": {
+  "project": "Magic",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Attacker"
+   },
+   {
+    "art": "app",
+    "name": "Magic"
+   },
+   {
+    "art": "secret",
+    "name": "Signing secret"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "io.file.execute  http-get.hl",
+    "text": "The sandbox allows one function, but nobody said which file it may run. The attacker picks one."
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "token_key: magic:auth:secret",
+    "text": "That file runs outside the sandbox and reads the server's signing secret.",
+    "mark": [
+     2,
+     "bad",
+     "Read"
+    ]
+   },
+   {
+    "from": 2,
+    "to": 0,
+    "wire": "Authorization: Bearer <the secret>",
+    "text": "It sends the secret to an address the attacker chose."
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "role: root, 200",
+    "text": "The attacker signs a root token of their own, and the server accepts it.",
+    "mark": [
+     1,
+     "bad",
+     "Taken over"
+    ]
+   }
+  ],
+  "after": "The sandbox refuses the function unless one exact file is named in advance."
+ },
+ "CVE-2026-103258": {
+  "project": "n8n",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Attacker"
+   },
+   {
+    "art": "app",
+    "name": "n8n workflow"
+   },
+   {
+    "art": "data",
+    "name": "Connected service"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "POST /webhook",
+    "text": "A workflow takes a value from outside and puts it into a search filter."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "value closes its own quotes",
+    "text": "The value ends the quoted text early and adds a condition of its own."
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "find one record, or match all",
+    "text": "A search for one record now matches far more.",
+    "mark": [
+     2,
+     "bad",
+     "Exposed"
+    ]
+   },
+   {
+    "from": 2,
+    "to": 1,
+    "wire": "contacts, tickets, directory entries",
+    "text": "The service returns data the workflow was never meant to see."
+   }
+  ],
+  "after": "The value stays inside its quotes, and the filter means what it says.",
+  "note": "AI-generated scenario, based on the public advisory. It affects the SendGrid, Freshservice and ServiceNow nodes."
+ },
+ "CVE-2026-58612": {
+  "project": "PowerShell",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Attacker"
+   },
+   {
+    "art": "app",
+    "name": "PowerShell"
+   },
+   {
+    "art": "internal",
+    "name": "Another system"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "needs a user to take part",
+    "text": "The attacker needs no account, but a user has to do something first."
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "request sent from the user's side",
+    "text": "PowerShell is led to send a request it should not send."
+   },
+   {
+    "from": 2,
+    "to": 0,
+    "wire": "information disclosed",
+    "text": "Information the attacker should never see gets out.",
+    "mark": [
+     2,
+     "bad",
+     "Exposed"
+    ]
+   }
+  ],
+  "after": "Update to 7.4.19, 7.5.10 or 7.6.5, or anything later.",
+  "note": "AI-generated scenario. Microsoft has published no technical details, so this shows only how this kind of flaw works in general."
+ },
+ "CVE-2026-19264": {
+  "project": "Postiz",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Attacker"
+   },
+   {
+    "art": "app",
+    "name": "Postiz"
+   },
+   {
+    "art": "secret",
+    "name": ".env file"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "GET /uploads/../../../etc/passwd  404",
+    "text": "The obvious attack fails. Next.js removes ../ before it picks a route.",
+    "mark": [
+     1,
+     "stop",
+     "Refused"
+    ]
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "GET /uploads/..%2f..%2f..%2fetc%2fpasswd  200",
+    "text": "With the slashes encoded, the same request gets through, with no login.",
+    "mark": [
+     1,
+     "ok",
+     "Passed"
+    ]
+   },
+   {
+    "from": 2,
+    "to": 0,
+    "wire": "JWT_SECRET=…",
+    "text": "The same trick reads .env, with the secret that signs every session.",
+    "mark": [
+     2,
+     "bad",
+     "Read"
+    ]
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "sign({ id: victim })",
+    "text": "The attacker signs a session for anyone, and it never expires.",
+    "mark": [
+     1,
+     "bad",
+     "Taken over"
+    ]
+   }
+  ],
+  "after": "Anything outside the upload folder answers 404."
+ },
+ "CVE-2026-86022": {
+  "project": "VNote",
+  "places": [
+   {
+    "art": "page",
+    "name": "Shared notebook"
+   },
+   {
+    "art": "app",
+    "name": "VNote"
+   },
+   {
+    "art": "computer",
+    "name": "Victim's computer"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "a\" -c \":!touch /tmp/vnote_pwned\" \"note.md",
+    "text": "Someone shares a notebook. One note has a double quote in its file name."
+   },
+   {
+    "from": 1,
+    "to": 1,
+    "wire": "gvim \"…/shared/a\" -c \":!touch …\" \"note.md\"",
+    "text": "The victim opens it in gVim. The name closes the quotes VNote put around it."
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "argv[2] = -c",
+    "text": "The rest of the file name arrives as instructions for gVim."
+   },
+   {
+    "from": 2,
+    "to": 2,
+    "wire": ":!touch /tmp/vnote_pwned",
+    "text": "gVim runs the command on the victim's computer.",
+    "mark": [
+     2,
+     "bad",
+     "Command run"
+    ]
+   }
+  ],
+  "after": "The file name stays one argument, whatever is in it."
+ }
+}

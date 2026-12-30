@@ -5,7 +5,7 @@ Reads public records only: the official CVE list and GitHub's reviewed advisorie
 stores reports that are still private. Text from those records is untrusted, so it is cut down to
 plain characters and links are rebuilt from checked IDs.
 """
-import concurrent.futures as cf, datetime as dt, http.client, io, json, os, pathlib, re, sys, time, urllib.error, urllib.request, zipfile
+import concurrent.futures as cf, datetime as dt, email.utils, http.client, io, json, os, pathlib, re, sys, time, urllib.error, urllib.request, xml.etree.ElementTree as ET, zipfile
 
 SRC = pathlib.Path(__file__).resolve().parent
 ME = re.compile(r"(?<![\w-])(DarkLycn1976|Krithik\s+Babu\s+P)(?![\w-])", re.I)
@@ -133,6 +133,21 @@ def merge(findings, new):
         same.update(cve=new["cve"], score=new["score"], cwe=new["cwe"] or same["cwe"], cve_date=new["cve_date"], trace=same["trace"] or new["trace"]); return "CVE assigned: "
     findings.append(new); return "new: "
 
+def read_blog(findings):
+    """The newest posts of my website, for the blog section. Also links each CVE to its write-up."""
+    line = lambda x, n: " ".join((x or "").split())[:n]
+    try:
+        items = ET.fromstring(get("https://darklycn1976.github.io/rss.xml", 5_000_000)).findall("./channel/item"); posts = []
+        for i in items:
+            url = i.findtext("link") or ""
+            if re.fullmatch(r"https://darklycn1976\.github\.io/posts/[a-z0-9-]+/", url):
+                posts.append(dict(title=line(i.findtext("title"), 160), url=url, date=email.utils.parsedate_to_datetime(i.findtext("pubDate")).strftime("%Y-%m-%d"), text=line(i.findtext("description"), 300)))
+        if not posts: raise ValueError("no posts in the feed")
+    except Exception as err: return print("blog kept as is:", err)
+    for f in findings:
+        if f["cve"] and not f["writeup"]: f["writeup"] = next((p["url"] for p in posts if "/" + f["cve"].lower() + "-" in p["url"]), None)
+    (SRC / "posts.json").write_text(json.dumps(dict(total=len(posts), latest=posts[:12]), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
 def main():
     path, today = SRC / "findings.json", dt.datetime.now(dt.timezone.utc).date()
     findings = json.loads(path.read_text(encoding="utf-8")); before = json.dumps(findings, sort_keys=True); added = 0
@@ -167,8 +182,8 @@ def main():
         if s and s != f["score"]: print("score:", f["cve"], f["score"], "to", s); f["score"] = s
         f["cve_date"] = stamp_of(r) or f["cve_date"]
         if not f["trace"]: f["trace"] = trace_for(vector_of(r), f["cwe"], fixed_in(r), f["cve_date"][:10])
+    read_blog(findings)
     if json.dumps(findings, sort_keys=True) != before: path.write_text(json.dumps(findings, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    (SRC / "state.json").write_text(json.dumps({"month": today.strftime("%Y-%m")}) + "\n")
     print(len(findings), "findings,", added, "new")
 
 if __name__ == "__main__": main()

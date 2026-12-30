@@ -1,5 +1,5 @@
 name: Refresh profile
-# Once a day: look for newly published CVEs and advisories credited to me, then redraw the cards.
+# Once a day: look for newly published CVEs, advisories and blog posts of mine, then redraw the pictures.
 # Commits only when something changed. Turn it off under Actions > Refresh profile > Disable workflow.
 on:
   schedule:
@@ -25,8 +25,7 @@ jobs:
       - name: Redraw and publish if something changed
         run: |
           if [ -z "$(git status --porcelain)" ]; then echo "Nothing new today."; exit 0; fi
-          sudo apt-get update -q && sudo apt-get install -yq fonts-lato fonts-firacode
-          rm -rf assets
+          rm -rf assets src/.layers
           python3 src/build.py && CHROMIUM=google-chrome node src/shoot.mjs && python3 src/build.py
           for f in $(grep -oE 'assets/[A-Za-z0-9._-]+' README.md | sort -u); do test -s "$f" || { echo "missing $f"; exit 1; }; done
           git config user.name "github-actions[bot]"

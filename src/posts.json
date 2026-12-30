@@ -1,0 +1,65 @@
+{
+ "total": 10,
+ "latest": [
+  {
+   "title": "Caught on One Line, Thrown on the Next: Crashing needle (CVE-2026-162147)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-162147-needle-redirect-crash/",
+   "date": "2026-12-30",
+   "text": "A server could end any Node.js process that follows its redirects with needle. The error went around the callback."
+  },
+  {
+   "title": "Under 1 KB In, Half a Gigabyte Out: Crashing needle (CVE-2026-162146)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-162146-needle-compressed-response-crash/",
+   "date": "2026-12-30",
+   "text": "A tiny compressed reply could end any Node.js process that uses needle with default options, by growing past the longest string Node.js allows."
+  },
+  {
+   "title": "One Request Turns Off TLS Checks for the Rest: needle (CVE-2026-162148)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-162148-needle-shared-agent-tls/",
+   "date": "2026-12-30",
+   "text": "needle saved the TLS options of a single request into the shared agent. Later requests to other hosts skipped certificate checks too."
+  },
+  {
+   "title": "A Tab That Moves the Redirect: Bypassing needle's Host Check (CVE-2026-162145)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-162145-needle-redirect-tab-bypass/",
+   "date": "2026-12-30",
+   "text": "needle checked a redirect with one URL parser and followed it with another. One tab character made them see different hosts."
+  },
+  {
+   "title": "The Quote That Appears After Escaping: needle Multipart Injection (CVE-2026-162144)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-162144-needle-multipart-injection/",
+   "date": "2026-12-30",
+   "text": "needle escaped quotes and newlines in form field names, then wrote the text in a way that turned other characters into new ones."
+  },
+  {
+   "title": "Eleven Bytes to Stop a Node.js Process (CVE-2026-161566)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-161566-mqttjs-connack-crash/",
+   "date": "2026-12-30",
+   "text": "An MQTT broker could end any Node.js process running an MQTT 5 client with one short reply. An error listener did not help."
+  },
+  {
+   "title": "One Missing Flag: Escaping Magic's Sandbox (CVE-2026-161567)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-161567-magic-sandbox-escape/",
+   "date": "2026-12-30",
+   "text": "Magic's Hyperlambda sandbox refuses dangerous functions unless they are pinned to a fixed argument. One of them forgot to say it was dangerous."
+  },
+  {
+   "title": "A Quote in a File Name: Argument Injection in VNote (CVE-2026-86022)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-86022-vnote-argument-injection/",
+   "date": "2026-12-30",
+   "text": "VNote wrapped note paths in double quotes before passing them to an external program. On Linux and macOS, a file name can contain a double quote."
+  },
+  {
+   "title": "rst2shell: TeX Injection Through the Contents Title in Docutils",
+   "url": "https://darklycn1976.github.io/posts/docutils-contents-title-tex-injection/",
+   "date": "2026-12-30",
+   "text": "Docutils copies the title of a contents directive into a LaTeX command without escaping it. A crafted title can add its own TeX commands."
+  },
+  {
+   "title": "One GET Request to Full Takeover in Postiz (CVE-2026-19264)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-19264-postiz-path-traversal/",
+   "date": "2026-08-10",
+   "text": "Next.js blocked my ../ with a 404. Encode the slash and the same request read any file on the server, including the secret that signs every session."
+  }
+ ]
+}
