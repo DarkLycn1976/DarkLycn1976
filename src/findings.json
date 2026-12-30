@@ -10,7 +10,7 @@
   "advisory": "https://github.com/gitroomhq/postiz-app/security/advisories/GHSA-4hgh-5rhf-4qpm",
   "writeup": "https://github.com/DarkLycn1976/CVE-2026-19264",
   "date": "2026-08-07",
-  "cve_date": "2026-08-07",
+  "cve_date": "2026-08-07T14:15:15",
   "trace": [
    [
     "ui/globe.svg",
@@ -45,7 +45,7 @@
   "advisory": "https://github.com/polterguy/magic/security/advisories/GHSA-676g-993x-523x",
   "writeup": null,
   "date": "2026-12-14",
-  "cve_date": "2026-12-29",
+  "cve_date": "2026-12-29T11:29:52",
   "trace": [
    [
     "ui/code-xml.svg",
@@ -80,7 +80,7 @@
   "advisory": "https://github.com/mqttjs/MQTT.js/security/advisories/GHSA-8x5f-r7g6-h43w",
   "writeup": null,
   "date": "2026-12-15",
-  "cve_date": "2026-12-29",
+  "cve_date": "2026-12-29T11:29:53",
   "trace": [
    [
     "ui/plug.svg",
@@ -115,8 +115,29 @@
   "advisory": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-58612",
   "writeup": null,
   "date": "2026-08-11",
-  "cve_date": "2026-08-11",
-  "trace": null
+  "cve_date": "2026-08-11T17:03:39",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "Reached over the network",
+    "no login, but a user must act"
+   ],
+   [
+    "ui/bug.svg",
+    "Server-side request forgery",
+    "CWE-918"
+   ],
+   [
+    "ui/file-text.svg",
+    "Information is disclosed",
+    "high confidentiality impact"
+   ],
+   [
+    "ui/shield-check.svg",
+    "Fixed in 7.4.19, 7.5.10, 7.6.5",
+    "update to one of these"
+   ]
+  ]
  },
  {
   "cve": "CVE-2026-86022",
@@ -129,7 +150,7 @@
   "advisory": "https://github.com/vnotex/vnote/security/advisories/GHSA-6m2r-wm6v-c8qp",
   "writeup": null,
   "date": "2026-07-20",
-  "cve_date": "2026-10-13",
+  "cve_date": "2026-10-13T19:17:23",
   "trace": [
    [
     "ui/notebook-pen.svg",
@@ -164,7 +185,7 @@
   "advisory": "https://github.com/n8n-io/n8n/security/advisories/GHSA-5pg9-2vqx-r6jm",
   "writeup": null,
   "date": "2026-09-16",
-  "cve_date": "2026-10-01",
+  "cve_date": "2026-10-01T10:42:02",
   "trace": [
    [
     "ui/globe.svg",
@@ -189,35 +210,77 @@
   ]
  },
  {
-  "cve": null,
+  "cve": "CVE-2026-162145",
   "project": "needle",
   "logo": "logo/npm.svg#cb3837#cb3837",
   "issue": "Same-host and same-protocol redirect limits can be bypassed",
-  "score": 8.6,
-  "cwe": "CWE-918",
+  "score": 6.5,
+  "cwe": "CWE-436",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-m58p-h32q-vphv",
   "writeup": null,
   "date": "2026-12-28",
-  "cve_date": null,
-  "trace": null
+  "cve_date": "2026-12-29T21:41:33",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "Server sends a redirect",
+    "with a tab in the Location header"
+   ],
+   [
+    "ui/shield-check.svg",
+    "Check reads one address",
+    "and allows the redirect"
+   ],
+   [
+    "ui/route.svg",
+    "Request reads another",
+    "from the same header"
+   ],
+   [
+    "ui/network.svg",
+    "Request leaves the host",
+    "despite follow_if_same_host"
+   ]
+  ]
  },
  {
-  "cve": null,
+  "cve": "CVE-2026-162144",
   "project": "needle",
   "logo": "logo/npm.svg#cb3837#cb3837",
   "issue": "Multipart field injection through non-Latin-1 field names",
-  "score": 7.5,
+  "score": 5.3,
   "cwe": "CWE-93",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-9fjh-4w4v-mcv2",
   "writeup": null,
   "date": "2026-12-28",
-  "cve_date": null,
-  "trace": null
+  "cve_date": "2026-12-29T21:41:34",
+  "trace": [
+   [
+    "ui/code-xml.svg",
+    "`U+0122 U+010D U+010A`",
+    "in an untrusted field name"
+   ],
+   [
+    "ui/shield-alert.svg",
+    "Escaping lets them through",
+    "it runs before the encoding"
+   ],
+   [
+    "ui/route.svg",
+    "Encoding cuts them short",
+    "into a quote and a line break"
+   ],
+   [
+    "ui/file-text.svg",
+    "Extra form fields appear",
+    "or replace the app's own"
+   ]
+  ]
  },
  {
-  "cve": null,
+  "cve": "CVE-2026-162147",
   "project": "needle",
   "logo": "logo/npm.svg#cb3837#cb3837",
   "issue": "A redirect or digest request can crash the process",
@@ -227,25 +290,67 @@
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-44cv-3grx-wh7f",
   "writeup": null,
   "date": "2026-12-28",
-  "cve_date": null,
-  "trace": null
+  "cve_date": "2026-12-29T21:41:31",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "Server sends a bad reply",
+    "a redirect or a digest challenge"
+   ],
+   [
+    "ui/code-xml.svg",
+    "needle builds the next request",
+    "from what the server sent"
+   ],
+   [
+    "ui/triangle-alert.svg",
+    "Response handler throws",
+    "and nothing catches it"
+   ],
+   [
+    "ui/octagon-alert.svg",
+    "Node.js process exits",
+    "on an uncaught exception"
+   ]
+  ]
  },
  {
-  "cve": null,
+  "cve": "CVE-2026-162146",
   "project": "needle",
   "logo": "logo/npm.svg#cb3837#cb3837",
   "issue": "A small compressed response can crash the process",
   "score": 7.5,
-  "cwe": "CWE-409",
+  "cwe": "CWE-248",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-4vwm-7h25-c43r",
   "writeup": null,
   "date": "2026-12-28",
-  "cve_date": null,
-  "trace": null
+  "cve_date": "2026-12-29T21:41:32",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "Server sends a small reply",
+    "compressed with brotli"
+   ],
+   [
+    "ui/file-text.svg",
+    "needle unpacks it",
+    "with default options"
+   ],
+   [
+    "ui/triangle-alert.svg",
+    "Text passes the size limit",
+    "of a Node.js string"
+   ],
+   [
+    "ui/octagon-alert.svg",
+    "Node.js process exits",
+    "on an uncaught exception"
+   ]
+  ]
  },
  {
-  "cve": null,
+  "cve": "CVE-2026-162148",
   "project": "needle",
   "logo": "logo/npm.svg#cb3837#cb3837",
   "issue": "TLS options of one request persist on a shared agent",
@@ -255,7 +360,28 @@
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-v84f-5gh4-4x6q",
   "writeup": null,
   "date": "2026-12-28",
-  "cve_date": null,
-  "trace": null
+  "cve_date": "2026-12-29T21:41:30",
+  "trace": [
+   [
+    "ui/code-xml.svg",
+    "`rejectUnauthorized: false`",
+    "on one request, with a shared agent"
+   ],
+   [
+    "ui/plug.svg",
+    "needle saves it on the agent",
+    "not only on that request"
+   ],
+   [
+    "ui/shield-alert.svg",
+    "Later hosts go unverified",
+    "through the same agent"
+   ],
+   [
+    "ui/network.svg",
+    "Traffic can be intercepted",
+    "by a man in the middle"
+   ]
+  ]
  }
 ]

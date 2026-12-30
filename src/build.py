@@ -24,8 +24,8 @@ ADVISORIES = sum("/security/advisories/GHSA-" in (f["advisory"] or "") for f in 
 CARDS = []  # the six highest scores, one per project
 for f in CVES:
     if len(CARDS) < 6 and f["project"] not in [c["project"] for c in CARDS]: CARDS.append(f)
-# the three newest CVE records play in the banner, one after another
-LATEST = sorted((f for f in CVES if f["trace"]), key=lambda f: (f["cve_date"], f["score"]), reverse=True)[:3]
+# every CVE plays in the banner, newest to oldest, then it starts over
+PLAYLIST = sorted((f for f in CVES if f["trace"]), key=lambda f: (f["cve_date"], f["score"]), reverse=True)
 ROLES = [("Product Security Engineer", "ui/shield-check.svg"), ("Security Researcher", "ui/microscope.svg"),
          ("Threat Hunter", "ui/radar.svg"), ("Bug Bounty Hunter", "ui/crosshair.svg")]
 TOTAL = len(FINDINGS)
@@ -92,9 +92,9 @@ def icon(ref, size, theme, color=None):
     mime = "image/svg+xml" if path.endswith("svg") else "image/png"
     return f'<img style="width:{size}px;height:{size}px;object-fit:contain;display:block" src="data:{mime};base64,{base64.b64encode(raw).decode()}">'
 
-def plate(ref, theme, box=44):
+def plate(ref, theme, box=44, color=None):
     ui = ref.startswith("ui/")
-    inner = icon(ref, round(box * (.52 if ui else .74)), theme)
+    inner = icon(ref, round(box * (.52 if ui else .74)), theme, color)
     return f'<span class="plate{" ui" if ui else ""}" style="width:{box}px;height:{box}px">{inner}</span>'
 
 shots, order = [], []
@@ -109,9 +109,9 @@ for t in THEMES:
     nums = "".join(f'<span class="n">{icon(i, 17, t, THEMES[t]["acc"])}<b>{a}</b> {b}</span>' for i, a, b in [("ui/bug.svg", len(CVES), "CVEs"), ("ui/shield-alert.svg", ADVISORIES, "advisories"), ("ui/badge-check.svg", 17, "certifications")])
     roles = "".join(f"<li>{icon(i, 19, t)}{n}</li>" for n, i in ROLES)
     who = f'<h1>Krithik Babu P</h1><ul class="roles">{roles}</ul><div class="nums">{nums}</div>'
-    for i, f in enumerate(LATEST):
+    for i, f in enumerate(PLAYLIST):
         sev = severity(f["score"])
-        steps = "".join(f'<li>{plate(ic, t, 34)}<span><b class="{"mono" if a[0] == "`" else ""}">{e(a.strip("`"))}</b><i>{e(b)}</i></span></li>' for ic, a, b in f["trace"])
+        steps = "".join(f'<li>{plate(ic, t, 34, THEMES[t]["acc"])}<span><b class="{"mono" if a[0] == "`" else ""}">{e(a.strip("`"))}</b><i>{e(b)}</i></span></li>' for ic, a, b in f["trace"])
         shot(f"trace-{i}", t, f'<div class="trace"><h3><b>{f["cve"]}</b><em>{e(f["project"])}</em><span class="chip {sev.lower()}">{sev} {f["score"]:.1f}</span></h3><ol>{steps}</ol></div>')
     shot("hero", t, f'<div class="hero"><div class="who">{who}</div><div class="panel"></div></div>')
     shot("hero-phone", t, f'<div class="hero phone"><div class="who">{who}</div><div class="panel"></div></div>')
@@ -169,7 +169,7 @@ css = """*{box-sizing:border-box;margin:0;padding:0}body{background:transparent;
 .panel,.trace{width:352px;height:246px;border:1px solid var(--line);border-radius:12px}.panel{background:var(--card)}.trace{border-color:transparent;padding:14px 16px 0}
 .trace h3{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:14px}.trace h3 b{font:600 14.5px "Fira Code",monospace}.trace h3 em{flex:1;position:relative;top:-1.5px;min-width:0;font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trace .chip{align-self:center}
 .trace li{list-style:none;display:flex;gap:12px;align-items:center;height:34px;margin-bottom:13px}.trace li span:last-child{min-width:0}.trace li b,.trace li i{display:block;height:17px;line-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trace li b{font-size:14.5px}.trace li b.mono{font-size:13.5px;font-weight:500}.trace li i{font-size:13px;color:var(--mut)}
-.phone{width:411px;height:478px;padding:30px 22px 0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:24px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone .panel{width:365px}.phone h1{font-size:38px}.phone .roles{font-size:14.5px;gap:9px 12px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
+.phone{width:411px;height:487px;padding:30px 22px 0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:24px;background:radial-gradient(circle 190px at 98% 4%,var(--moon) 0,var(--moon) 45%,transparent 100%),var(--hero)}.phone .panel{width:365px;height:255px}.phone h1{font-size:38px}.phone .roles{font-size:14.5px;gap:9px 12px}.phone .roles li{gap:6px}.phone .nums{gap:14px;font-size:14.5px}
 """
 for t, v in THEMES.items():
     css += f".{t}{{" + "".join(f"--{k}:{x};" for k, x in v.items() if isinstance(x, str)) + "}"
@@ -203,48 +203,50 @@ def glyph(ref, box, color):
 def rect(b, extra, grow=0, rx=0):
     return f'<rect x="{b["x"]-grow:.2f}" y="{b["y"]-grow:.2f}" width="{b["w"]+2*grow:.2f}" height="{b["h"]+2*grow:.2f}" rx="{rx}" {extra}/>'
 
-PLAY = 10  # seconds each CVE is on screen
+PLAY = 8  # seconds each CVE is on screen
 def hero_svg(name, t, L, layout):
-    """The moon breathes; the panel plays the newest CVEs in turn, lighting up one step at a time."""
+    """The moon breathes; the panel plays every CVE in turn, lighting up one step at a time, then starts over.
+
+    All panels share one layout, so the lights, lines and typing are drawn once and repeat every PLAY seconds.
+    Only the text of each CVE, its severity ring and its dot run on the long loop."""
     v, w, h, phone = THEMES[t], L["w"], L["h"], "phone" in name
     cx, cy, rad, solid = (.96 * w, 13, 180, .45) if phone else (.74 * w, .34 * h, 250, .55)
     m = re.match(r"rgba\((\d+),(\d+),(\d+),([\d.]+)\)", v["moon"]); rgb, a = ",".join(m.groups()[:3]), m[4]
     under = [f'<defs><clipPath id="f"><rect x="4" width="{w-8}" height="{h}" rx="14"/></clipPath><radialGradient id="m"><stop offset="{solid}" stop-color="rgb({rgb})" stop-opacity="{a}"/><stop offset="1" stop-color="rgb({rgb})" stop-opacity="0"/></radialGradient></defs>'
              f'<rect x="4" width="{w-8}" height="{h}" rx="14" fill="{v["hero"]}"/><g clip-path="url(#f)"><circle class="moon" cx="{cx:.1f}" cy="{cy:.1f}" r="{rad}" fill="url(#m)"/></g>'
              f'<rect x="4.5" y=".5" width="{w-9}" height="{h-1}" rx="13.5" fill="none" stroke="{v["line"]}"/>']
-    n, over = len(LATEST), []
-    loop = PLAY * n
-    pc = lambda sec: f"{100 * sec / loop:.2f}%"
-    frames = lambda k, *steps: f"@keyframes {k}{{" + "".join(",".join(pc(x) for x in at) + "{" + do + "}" for at, do in steps) + "}"
+    n = len(PLAYLIST); loop, end = PLAY * n, PLAY - .4
+    def frames(k, total, *steps): return f"@keyframes {k}{{" + "".join(",".join(f"{100 * x / total:.4f}%" for x in at) + "{" + do + "}" for at, do in steps) + "}"
+    fade = [((0,), "opacity:0"), ((.4, end), "opacity:1")]
     css = [".moon{transform-box:fill-box;transform-origin:center;animation:moon 10s ease-in-out infinite alternate}@keyframes moon{from{opacity:.6;transform:translateX(-18px) scale(.96)}to{opacity:1;transform:translateX(10px) scale(1.03)}}",
-           f".p,.p *,.on{{animation-duration:{loop}s;animation-iteration-count:infinite;animation-timing-function:linear}}.p,.on,.st,.hit{{opacity:0}}.first{{opacity:1}}.type{{transform-box:fill-box;transform-origin:right;transform:scaleX(0)}}.ln{{transform-box:fill-box;transform-origin:top;transform:scaleY(0)}}"]
-    end = PLAY - .5 if n > 1 else PLAY - .1
-    show = [((0,), "opacity:0"), ((.5, end), "opacity:1"), ((PLAY - .01, loop), "opacity:0")]
-    css += [frames("p", *show), frames("ty", ((0, .8), "transform:scaleX(1)"), ((2.6, loop), "transform:scaleX(0)")),
-            frames("hit", ((0, 7.4), "opacity:0"), ((8.2, end), "opacity:.9"), ((PLAY - .01, loop), "opacity:0")), ".p{animation-name:p}.on{animation-name:p}.type{animation-name:ty}.hit{animation-name:hit}"]
-    at = [2.6, 4.1, 5.6, 7.1]  # second at which each step lights up
-    for i, x in enumerate(at):
-        css.append(f".s{i}{{animation-name:s{i}}}" + frames(f"s{i}", ((0, x), "opacity:0"), ((x + .5, PLAY), "opacity:1"), ((PLAY + .01 if n > 1 else loop, loop), "opacity:0")))
-        if i: css.append(f".l{i}{{animation-name:l{i}}}" + frames(f"l{i}", ((0, x - .7), "transform:scaleY(0)"), ((x, PLAY), "transform:scaleY(1)"), ((PLAY + .01 if n > 1 else loop, loop), "transform:scaleY(0)")))
-    box = L["panel"][0]
-    for k, f in enumerate(LATEST):
-        T = layout[f"trace-{k}-{t}"]; delay = f"animation-delay:{(k * PLAY - loop) if k else 0}s"
-        css.append(f".c{k},.c{k} *{{{delay}}}")
-        png = base64.b64encode((LAYERS / f"trace-{k}-{t}.png").read_bytes()).decode(); g = T["get"][0]
-        out = [f'<image width="{T["w"]}" height="{T["h"]}" href="data:image/png;base64,{png}"/>',
-               rect({"x": g["x"] - 1, "y": g["y"] - 1, "w": g["w"] + 3, "h": g["h"] + 1}, f'class="type" fill="{v["card"]}"')]
-        for i, (pl, ic, (ref, *_)) in enumerate(zip(T["plates"], T["plate_icons"], f["trace"])):
-            if i:
-                q = T["plates"][i - 1]; x, y0, y1 = pl["x"] + pl["w"] / 2 - 1, q["y"] + q["h"] + 2, pl["y"] - 2
-                line = f'x="{x:.2f}" y="{y0:.2f}" width="2" height="{y1-y0:.2f}" fill="{v["acc"]}"'
-                out.append(f'<rect {line} opacity=".45"/><rect class="ln l{i}" {line}/>')
-            out.append(f'<g class="st s{i}">' + rect(pl, f'fill="{v["icobg"]}" stroke="{v["acc"]}" stroke-width="1.5"', -.75, 9.5) + glyph(ref, ic, v["acc"]) + "</g>")
-        out.append(rect(T["chip"][0], f'class="hit" fill="none" stroke="{STATUS[severity(f["score"])]}" stroke-width="1.5"', 3, 10))
-        over.append(f'<g transform="translate({box["x"]-4:.2f} {box["y"]:.2f})"><g class="p c{k}{"" if k else " first"}">{"".join(out)}</g></g>')
+           f".p{{opacity:0;animation:p {loop}s linear infinite}}.first{{opacity:1}}", frames("p", loop, *fade, ((PLAY, loop), "opacity:0")),
+           f".q,.q *,.type,.hit{{animation:q {PLAY}s linear infinite}}", frames("q", PLAY, *fade, ((PLAY,), "opacity:0")),
+           ".type{transform-box:fill-box;transform-origin:right;transform:scaleX(0);animation-name:ty}", frames("ty", PLAY, ((0, .6), "transform:scaleX(1)"), ((2.4, PLAY), "transform:scaleX(0)")),
+           ".hit{opacity:0;animation-name:hit}", frames("hit", PLAY, ((0, 5.9), "opacity:0"), ((6.5, end), "opacity:.9"), ((PLAY,), "opacity:0")),
+           ".dim{opacity:0}.ln{transform-box:fill-box;transform-origin:top}"]
+    T0, box, over, lights = layout[f"trace-0-{t}"], L["panel"][0], [], []
+    k0 = box["w"] / 352; pw, ph = 352, box["h"] / k0  # the phone panel is a little wider, so its content is scaled to fit
+    for i, pl in enumerate(T0["plates"]):
+        x = 2 + 1.2 * i  # second at which this step lights up
+        if i:
+            q = T0["plates"][i - 1]; y0, y1 = q["y"] + q["h"] + 2, pl["y"] - 2
+            line = f'x="{pl["x"]+pl["w"]/2-1:.2f}" y="{y0:.2f}" width="2" height="{y1-y0:.2f}" fill="{v["acc"]}"'
+            lights.append(f'<rect class="base" {line} opacity=".45"/><rect class="ln l{i}" {line}/>')
+            css.append(f".q .l{i}{{animation-name:l{i}}}" + frames(f"l{i}", PLAY, ((0, x - .6), "transform:scaleY(0)"), ((x, PLAY), "transform:scaleY(1)")))
+        lights.append(rect(pl, f'class="dim d{i}" fill="{v["icobg"]}"', 0, 10) + rect(pl, f'class="e{i}" fill="none" stroke="{v["acc"]}" stroke-width="1.5"', -.75, 9.5))
+        css.append(f".q .d{i}{{animation-name:d{i}}}.q .e{i}{{animation-name:e{i}}}" + frames(f"d{i}", PLAY, ((0, x), "opacity:.5"), ((x + .4, PLAY), "opacity:0")) + frames(f"e{i}", PLAY, ((0, x), "opacity:0"), ((x + .4, PLAY), "opacity:1")))
+    css.append(".q .base{animation:none}")
+    gap = min(14, (pw - 60) / n)
+    for k, f in enumerate(PLAYLIST):
+        T = layout[f"trace-{k}-{t}"]; assert all(abs(p["y"] - q["y"]) < .6 for p, q in zip(T["plates"], T0["plates"])), f["cve"]
+        cls = f'class="p{"" if k else " first"}"' + (f' style="animation-delay:{k * PLAY - loop}s"' if k else "")
+        over.append(f'<g {cls}><image width="{T["w"]}" height="{T["h"]}" href="{layer(f"trace-{k}-{t}")}"/>' + rect(T["chip"][0], f'class="hit" fill="none" stroke="{STATUS[severity(f["score"])]}" stroke-width="1.5"', 3, 10) + "</g>")
         if n > 1:  # which of the CVEs is playing
-            dx, dy = box["x"] + box["w"] / 2 + (k - (n - 1) / 2) * 14, box["y"] + box["h"] + (h - box["y"] - box["h"]) / 2
-            over.append(f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="2.75" fill="{v["mut"]}" opacity=".45"/><circle class="on c{k}{"" if k else " first"}" cx="{dx:.1f}" cy="{dy:.1f}" r="2.75" fill="{v["acc"]}"/>')
-    return css, under, over
+            dot = f'cx="{4 + pw / 2 + (k - (n - 1) / 2) * gap:.1f}" cy="{ph + (h - box["y"] - box["h"]) / 2 / k0:.1f}" r="2.75"'
+            over.append(f'<circle {dot} fill="{v["mut"]}" opacity=".45"/><circle {cls} {dot} fill="{v["acc"]}"/>')
+    first = T0["plates"][0]; tx = first["x"] + first["w"] + 11
+    cover = f'<rect class="type" x="{tx:.2f}" y="{first["y"]-.5:.2f}" width="{pw-10-tx:.2f}" height="17.5" fill="{v["card"]}"/>'
+    return css, under, [f'<g transform="translate({box["x"]-4*k0:.2f} {box["y"]:.2f}) scale({k0:.4f})">{"".join(over)}<g class="q">{"".join(lights)}</g>{cover}</g>']
 
 def severity_svg(name, t, L):
     b, x = L["bar"][0], 0
@@ -280,6 +282,7 @@ def work_svg(name, t, L):
     return css, [], over
 
 LAYERS = SRC / ".layers"
+def layer(name): return "data:image/webp;base64," + base64.b64encode((LAYERS / f"{name}.webp").read_bytes()).decode()
 if (LAYERS / "layout.json").exists():
     layout = json.loads((LAYERS / "layout.json").read_text())
     draw = {"hero": lambda *a: hero_svg(*a, layout), "stat-severity": severity_svg, "stat-months": months_svg, "work": work_svg}
@@ -287,10 +290,9 @@ if (LAYERS / "layout.json").exists():
         for t in THEMES:
             L = layout[f"{n}-{t}"]; acss, under, over = draw.get(n.replace("-phone", ""), lambda *_: ([], [], []))(n, t, L)
             style = f'<style>{"".join(acss)}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>' if acss else ""
-            png = base64.b64encode((LAYERS / f"{n}-{t}.png").read_bytes()).decode()
             (ROOT / f"assets/{n}-{t}.svg").write_text(
                 f'<svg xmlns="http://www.w3.org/2000/svg" width="{L["w"]}" height="{L["h"]}" viewBox="0 0 {L["w"]} {L["h"]}">{style}'
-                f'{"".join(under)}<image width="{L["w"]}" height="{L["h"]}" href="data:image/png;base64,{png}"/>{"".join(over)}</svg>', encoding="utf-8")
+                f'{"".join(under)}<image width="{L["w"]}" height="{L["h"]}" href="{layer(f"{n}-{t}")}"/>{"".join(over)}</svg>', encoding="utf-8")
 
 # ---------------------------------------------------------------- README
 PHONE = "(max-width: 600px)"
@@ -308,7 +310,7 @@ def hicon(ic, w=24, ext="svg"):
 def head(ic, text): return f"## {hicon(ic)} {text}"
 W = json.loads((SRC / "widths.json").read_text()) if (SRC / "widths.json").exists() else {}
 
-hero_alt = "Krithik Babu P. " + ", ".join(n for n, _ in ROLES) + f". {len(CVES)} CVEs, {ADVISORIES} advisories, 17 certifications. Latest: " + "; ".join(f"{f['cve']}, {f['project']}, {severity(f['score'])} {f['score']:.1f}: " + ", ".join(x[1].strip("`") for x in f["trace"]) for f in LATEST) + "."
+hero_alt = "Krithik Babu P. " + ", ".join(n for n, _ in ROLES) + f". {len(CVES)} CVEs, {ADVISORIES} advisories, 17 certifications. Newest first: " + "; ".join(f"{f['cve']} {f['project']} {severity(f['score'])} {f['score']:.1f}" for f in PLAYLIST) + "."
 hero = row([pic("hero", 838, hero_alt)])
 def cell(f):
     ident = f"[{f['cve']}]({rec(f['cve'])})" if f["cve"] else f"[{f['advisory'].rsplit('/', 1)[1]}]({f['advisory']})"

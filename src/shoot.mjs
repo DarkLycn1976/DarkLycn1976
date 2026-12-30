@@ -27,7 +27,8 @@ const parts = await js(`(() => { const out = {}; for (const s of document.queryS
 const widths = {};
 for (const { id: n, o, ...clip } of list) {
   if (o) console.log('OVERFLOW', n);
-  const { data } = await cmd('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...clip, scale: 1 } });
-  writeFileSync(path.join(ANIMATED.test(n) ? layers : out, n + '.png'), Buffer.from(data, 'base64')); if (ANIMATED.test(n)) layout[n] = parts[n]; widths[n.replace(/-(dark|light)$/, '')] = Math.round(clip.width);
+  const still = ANIMATED.test(n), kind = still ? { format: 'webp', quality: +(process.env.Q || 90) } : { format: 'png' }; // WebP keeps the SVG files small
+  const { data } = await cmd('Page.captureScreenshot', { ...kind, captureBeyondViewport: true, clip: { ...clip, scale: 1 } });
+  writeFileSync(path.join(still ? layers : out, `${n}.${kind.format}`), Buffer.from(data, 'base64')); if (still) layout[n] = parts[n]; widths[n.replace(/-(dark|light)$/, '')] = Math.round(clip.width);
 }
 writeFileSync(path.join(layers, 'layout.json'), JSON.stringify(layout)); writeFileSync(path.join(src, 'widths.json'), JSON.stringify(widths)); console.log(list.length, 'rendered'); clearTimeout(kill); ws.close(); br.kill(); process.exit(0);

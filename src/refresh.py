@@ -5,7 +5,7 @@ Reads public records only: the official CVE list and GitHub's reviewed advisorie
 stores reports that are still private. Text from those records is untrusted, so it is cut down to
 plain characters and links are rebuilt from checked IDs.
 """
-import datetime as dt, io, json, os, pathlib, re, sys, time, urllib.error, urllib.request, zipfile
+import concurrent.futures as cf, datetime as dt, http.client, io, json, os, pathlib, re, sys, time, urllib.error, urllib.request, zipfile
 
 SRC = pathlib.Path(__file__).resolve().parent
 ME = re.compile(r"(?<![\w-])(DarkLycn1976|Krithik\s+Babu\s+P)(?![\w-])", re.I)
@@ -18,15 +18,15 @@ def get(url, limit=80_000_000):
     if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"): head["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=head), timeout=20) as r:
                 data = r.read(limit + 1)
                 if len(data) > limit: raise ValueError("response too large: " + url)
                 return data
         except urllib.error.HTTPError as err:
             if err.code in (404, 422) or attempt == 2: raise
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.HTTPException):  # stalled, cut off or refused
             if attempt == 2: raise
-        time.sleep(3 * (attempt + 1))
+        print("trying again:", url.split("?")[0][-60:], flush=True); time.sleep(3 * (attempt + 1))
 
 def plain(text, limit):
     text = " ".join(re.sub(r"[^A-Za-z0-9 .,:/()'+-]", " ", str(text or "")).split())
@@ -70,6 +70,11 @@ def trace_for(vector, cwe, fixed, cve_date):
     fix = ["ui/shield-check.svg", f"Fixed in {fixed}", "update to this version"] if re.fullmatch(r"v?\d[\w.+-]{0,15}", fixed or "") else ["ui/shield-check.svg", "Publicly disclosed", f"on {cve_date}"]
     return [["ui/globe.svg", reach, login], ["ui/bug.svg", WEAK.get(cwe, "Weakness confirmed"), cwe or "see the CVE record"], ["ui/triangle-alert.svg", level, ", ".join(can) or "see the CVE record"], fix]
 
+def stamp_of(record):
+    """When the CVE record went public, to the second, so CVEs from the same day keep their order."""
+    stamp = str(record["cveMetadata"].get("datePublished", ""))[:19]
+    return stamp if re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", stamp) else ""
+
 def fixed_in(record):
     for a in record["containers"]["cna"].get("affected") or []:
         for v in reversed(a.get("versions") or []):
@@ -101,22 +106,22 @@ def to_finding(record):
     date = str(record["cveMetadata"].get("datePublished", ""))[:10]
     date = date if re.fullmatch(r"\d{4}-\d\d-\d\d", date) else dt.date.today().isoformat()
     return dict(cve=cve, project=product, logo=None, issue=plain(short, 62) or "See the CVE record", score=score, cwe=cwe, joint=len(finders) > 1,
-                advisory=link[0] if link else None, writeup=None, date=date, cve_date=date, trace=trace_for(vector_of(record), cwe, fixed_in(record), date))
+                advisory=link[0] if link else None, writeup=None, date=date, cve_date=stamp_of(record) or date, trace=trace_for(vector_of(record), cwe, fixed_in(record), date))
 
 def cve_records(today):
     """Every record that changed in the last few days, from the daily files of the CVE list."""
-    ok = 0
-    for back in range(1, DAYS + 1):
+    def fetch(back):
         day = (today - dt.timedelta(days=back)).isoformat()
-        try: blob = get(f"https://github.com/CVEProject/cvelistV5/releases/download/cve_{day}_at_end_of_day/{day}_delta_CVEs_at_end_of_day.zip")
-        except urllib.error.HTTPError as err: print("no CVE file for", day, err.code); continue
-        ok += 1
+        try: return get(f"https://github.com/CVEProject/cvelistV5/releases/download/cve_{day}_at_end_of_day/{day}_delta_CVEs_at_end_of_day.zip")
+        except Exception as err: print("no CVE file for", day, err)
+    with cf.ThreadPoolExecutor(DAYS) as pool: blobs = [b for b in pool.map(fetch, range(1, DAYS + 1)) if b]
+    if not blobs: sys.exit("The CVE list could not be read for any day. Nothing was changed.")
+    for blob in blobs:
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
             for info in z.infolist():
                 if not re.search(r"CVE-\d{4}-\d+\.json$", info.filename) or info.file_size > 5_000_000: continue
                 raw = z.read(info)
                 if ME.search(raw.decode("utf-8", "replace")): yield json.loads(raw)
-    if not ok: sys.exit("The CVE list could not be read for any day. Nothing was changed.")
 
 def merge(findings, new):
     """Adds a finding, or gives a known advisory its CVE ID. Returns what happened."""
@@ -150,12 +155,18 @@ def main():
             added += 1; owner = GHSA.match(f["advisory"] or "")
             f["logo"] = next((k["logo"] for k in findings if k["project"].lower() == f["project"].lower() and k["logo"]), None) or (logo_for(owner[1]) if owner else "ui/bug.svg")
     if added > MAX_NEW: sys.exit(f"{added} new findings in one day looks wrong. Nothing was changed.")
-    for f in [f for f in findings if f["cve"]]:  # keep scores current, drop records that were withdrawn
-        try: r = json.loads(get("https://cveawg.mitre.org/api/cve/" + f["cve"], 5_000_000))
-        except Exception as err: print("kept as is:", f["cve"], err); continue
+    def current(f):
+        try: return json.loads(get("https://cveawg.mitre.org/api/cve/" + f["cve"], 5_000_000))
+        except Exception as err: print("kept as is:", f["cve"], err)
+    known = [f for f in findings if f["cve"]]
+    with cf.ThreadPoolExecutor(4) as pool: records = list(pool.map(current, known))
+    for f, r in zip(known, records):  # keep scores current, drop records that were withdrawn
+        if not r: continue
         if r["cveMetadata"].get("state") == "REJECTED": print("withdrawn:", f["cve"]); findings.remove(f); continue
         s = score_of(r)
         if s and s != f["score"]: print("score:", f["cve"], f["score"], "to", s); f["score"] = s
+        f["cve_date"] = stamp_of(r) or f["cve_date"]
+        if not f["trace"]: f["trace"] = trace_for(vector_of(r), f["cwe"], fixed_in(r), f["cve_date"][:10])
     if json.dumps(findings, sort_keys=True) != before: path.write_text(json.dumps(findings, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (SRC / "state.json").write_text(json.dumps({"month": today.strftime("%Y-%m")}) + "\n")
     print(len(findings), "findings,", added, "new")
