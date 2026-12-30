@@ -36,7 +36,7 @@ for back in range(5, -1, -1):
     y, m = divmod(_y * 12 + _m - 1 - back, 12)
     MONTHS.append(("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[m], sum(f["date"].startswith(f"{y}-{m+1:02d}") for f in FINDINGS)))
 SOCIAL = [("website", "Website", "ui/globe.svg", "https://darklycn1976.github.io/"),
-          ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
+          ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p-bb97431a9/"),
           ("hackerone", "HackerOne", "logo/hackerone.svg#1f2328#f0f6fc", "https://hackerone.com/darklycn1976"),
           ("tryhackme", "TryHackMe", "logo/tryhackme.png", "https://tryhackme.com/p/DarkLycn1976")]
 FOCUS = [("source", "Source-level audits", "ui/code-xml.svg", "Path traversal, injection, deserialization, SSRF, supply chain and CI/CD attack paths"),
