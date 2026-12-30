@@ -8,7 +8,7 @@
   "cwe": "CWE-22",
   "joint": false,
   "advisory": "https://github.com/gitroomhq/postiz-app/security/advisories/GHSA-4hgh-5rhf-4qpm",
-  "writeup": "https://github.com/DarkLycn1976/CVE-2026-19264",
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-19264-postiz-path-traversal/",
   "date": "2026-08-07",
   "cve_date": "2026-08-07T14:15:15",
   "trace": [
@@ -43,7 +43,7 @@
   "cwe": "CWE-863",
   "joint": false,
   "advisory": "https://github.com/polterguy/magic/security/advisories/GHSA-676g-993x-523x",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-161567-magic-sandbox-escape/",
   "date": "2026-12-14",
   "cve_date": "2026-12-29T11:29:52",
   "trace": [
@@ -78,7 +78,7 @@
   "cwe": "CWE-1287",
   "joint": true,
   "advisory": "https://github.com/mqttjs/MQTT.js/security/advisories/GHSA-8x5f-r7g6-h43w",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-161566-mqttjs-connack-crash/",
   "date": "2026-12-15",
   "cve_date": "2026-12-29T11:29:53",
   "trace": [
@@ -148,7 +148,7 @@
   "cwe": "CWE-88",
   "joint": false,
   "advisory": "https://github.com/vnotex/vnote/security/advisories/GHSA-6m2r-wm6v-c8qp",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-86022-vnote-argument-injection/",
   "date": "2026-07-20",
   "cve_date": "2026-10-13T19:17:23",
   "trace": [
@@ -218,7 +218,7 @@
   "cwe": "CWE-436",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-m58p-h32q-vphv",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-162145-needle-redirect-tab-bypass/",
   "date": "2026-12-28",
   "cve_date": "2026-12-29T21:41:33",
   "trace": [
@@ -253,7 +253,7 @@
   "cwe": "CWE-93",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-9fjh-4w4v-mcv2",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-162144-needle-multipart-injection/",
   "date": "2026-12-28",
   "cve_date": "2026-12-29T21:41:34",
   "trace": [
@@ -288,7 +288,7 @@
   "cwe": "CWE-248",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-44cv-3grx-wh7f",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-162147-needle-redirect-crash/",
   "date": "2026-12-28",
   "cve_date": "2026-12-29T21:41:31",
   "trace": [
@@ -323,7 +323,7 @@
   "cwe": "CWE-248",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-4vwm-7h25-c43r",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-162146-needle-compressed-response-crash/",
   "date": "2026-12-28",
   "cve_date": "2026-12-29T21:41:32",
   "trace": [
@@ -358,7 +358,7 @@
   "cwe": "CWE-295",
   "joint": true,
   "advisory": "https://github.com/tomas/needle/security/advisories/GHSA-v84f-5gh4-4x6q",
-  "writeup": null,
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-162148-needle-shared-agent-tls/",
   "date": "2026-12-28",
   "cve_date": "2026-12-29T21:41:30",
   "trace": [

@@ -18,7 +18,7 @@ def severity(score): return "Critical" if score >= 9 else "High" if score >= 7 e
 
 # Public findings live in findings.json. refresh.py adds new ones each day; wording can be edited by hand.
 FINDINGS = json.loads((SRC / "findings.json").read_text(encoding="utf-8"))
-FINDINGS.sort(key=lambda f: (-f["score"], not f["writeup"], [-int(x) for x in f["date"].split("-")]))
+FINDINGS.sort(key=lambda f: (-f["score"], [-int(x) for x in f["date"].split("-")]))
 CVES = [f for f in FINDINGS if f["cve"]]
 ADVISORIES = sum("/security/advisories/GHSA-" in (f["advisory"] or "") for f in FINDINGS)
 CARDS = []  # the six highest scores, one per project
@@ -35,7 +35,8 @@ MONTHS = []  # the last six months, by the date each finding became public
 for back in range(5, -1, -1):
     y, m = divmod(_y * 12 + _m - 1 - back, 12)
     MONTHS.append(("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[m], sum(f["date"].startswith(f"{y}-{m+1:02d}") for f in FINDINGS)))
-SOCIAL = [("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
+SOCIAL = [("website", "Website", "ui/globe.svg", "https://darklycn1976.github.io/"),
+          ("linkedin", "LinkedIn", "logo/linkedin.svg#0a66c2#0a66c2", "https://www.linkedin.com/in/krithik-babu-p"),
           ("hackerone", "HackerOne", "logo/hackerone.svg#1f2328#f0f6fc", "https://hackerone.com/darklycn1976"),
           ("tryhackme", "TryHackMe", "logo/tryhackme.png", "https://tryhackme.com/p/DarkLycn1976")]
 FOCUS = [("source", "Source-level audits", "ui/code-xml.svg", "Path traversal, injection, deserialization, SSRF, supply chain and CI/CD attack paths"),
@@ -322,7 +323,7 @@ readme = f'''{hero}
 
 {row([pic(f"link-{k}", W.get(f"link-{k}", 130), l, u) for k, l, _, u in SOCIAL])}
 
-**Product Security Engineer, Security Researcher, Threat Hunter and Bug Bounty Hunter.** I find vulnerabilities by reading source code. Every report carries a minimised proof, a control case and the root cause, and nothing is published before a fix ships. Six years in security, covering applications, APIs, infrastructure and AI agents.
+**Product Security Engineer, Security Researcher, Threat Hunter and Bug Bounty Hunter.** I find vulnerabilities by reading source code. Every report carries a minimised proof, a control case and the root cause, and goes to the maintainers first. Six years in security, covering applications, APIs, infrastructure and AI agents.
 
 {head("bug", "Published research")}
 
