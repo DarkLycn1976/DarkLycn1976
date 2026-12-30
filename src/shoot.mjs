@@ -31,14 +31,15 @@ function draw() {
         const l = lines.at(-1); if (l && Math.abs(l.top - b.top) < 2) { l.s += s[i]; l.right = b.right; } else if (s[i].trim()) lines.push({ s: s[i], x: b.left, top: b.top, h: b.height, right: b.right }); }
       ctx.font = `${cs.fontSize} ${cs.fontFamily}`; const m = ctx.measureText('x'), up = m.fontBoundingBoxAscent / (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent);
       for (const l of lines) { let v = l.s.trimEnd().replace(/\s/g, ' '); if (cs.textTransform === 'uppercase') v = v.toUpperCase();
-        if (l.right > o.right + 1 || l.x < o.left - 1) warn.push('text outside: ' + v);
+        if ((l.right > o.right + 1 || l.x < o.left - 1) && !node.parentElement.closest('[data-loop]')) warn.push('text outside: ' + v);
         chars[fam] = [...new Set((chars[fam] || '') + v)].join('');
         parts.push(`<text class="${fam}" x="${n(l.x - o.x)}" y="${n(l.top - o.y + l.h * up)}" font-size="${parseFloat(cs.fontSize)}"${cs.letterSpacing === 'normal' ? '' : ` letter-spacing="${n(parseFloat(cs.letterSpacing))}"`}${node.parentElement.closest('[data-tint]') ? '' : paint(cs.color, 'fill')}>${esc(v)}</text>`); }
     };
     const walk = el => {
       const cs = getComputedStyle(el), b = el.getBoundingClientRect(), x = b.x - o.x, y = b.y - o.y, d = el.dataset; let close = '';
       if (cs.display === 'none') return;
-      if (d.g) { parts.push(`<g class="${d.g}"${d.tint ? paint(cs.color, 'color') : ''}>`); close = '</g>' + close; }
+      if (d.loop) { parts.push(`<g class="${d.g}" style="--far:-${n(b.width)}px"><g id="${d.g}">`); close = `</g><use href="#${d.g}" x="${n(b.width)}"/></g>`; }
+      else if (d.g) { parts.push(`<g class="${d.g}"${d.tint ? paint(cs.color, 'color') : ''}>`); close = '</g>' + close; }
       if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth && el.matches('.fit')) warn.push('too wide: ' + el.textContent.slice(0, 40));
       const rad = cs.borderTopLeftRadius, rx = Math.min(rad.endsWith('%') ? parseFloat(rad) / 100 * b.width : parseFloat(rad), b.width / 2, b.height / 2), at = (i, r) => `x="${n(x + i)}" y="${n(y + i)}" width="${n(b.width - 2 * i)}" height="${n(b.height - 2 * i)}"${r > 0 ? ` rx="${n(r)}"` : ''}`;
       if (el.tagName === 'IMG') { parts.push(`<image ${at(0, 0)} href="@@${d.ref}@@"/>`); }
