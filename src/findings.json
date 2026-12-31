@@ -383,5 +383,75 @@
     "by a man in the middle"
    ]
   ]
+ },
+ {
+  "cve": "CVE-2026-163630",
+  "project": "imagemagick-webui",
+  "logo": "tiles/imagemagick-webui.webp",
+  "issue": "Published JWT secret allows login as any user",
+  "score": 9.8,
+  "cwe": "CWE-1392",
+  "joint": true,
+  "advisory": "https://github.com/PrzemekSkw/imagemagick-webui/security/advisories/GHSA-jxq5-gjj5-mrrg",
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-163630-imagemagick-webui-published-jwt-secret/",
+  "date": "2026-12-31",
+  "cve_date": "2026-12-31T18:53:12",
+  "trace": [
+   [
+    "ui/globe.svg",
+    "Example file holds the key",
+    "and the server accepts it"
+   ],
+   [
+    "ui/key-round.svg",
+    "Token is signed for user 1",
+    "with the published key"
+   ],
+   [
+    "ui/shield-alert.svg",
+    "Login check says yes",
+    "no account, no password"
+   ],
+   [
+    "ui/shield-check.svg",
+    "Fixed in 1.1.10",
+    "a random key on first start"
+   ]
+  ]
+ },
+ {
+  "cve": "CVE-2026-163631",
+  "project": "imagemagick-webui",
+  "logo": "tiles/imagemagick-webui.webp",
+  "issue": "Terminal mode file write, to code execution",
+  "score": 8.8,
+  "cwe": "CWE-184",
+  "joint": true,
+  "advisory": "https://github.com/PrzemekSkw/imagemagick-webui/security/advisories/GHSA-jxq5-gjj5-mrrg",
+  "writeup": "https://darklycn1976.github.io/posts/cve-2026-163631-imagemagick-webui-terminal-mode-file-write/",
+  "date": "2026-12-31",
+  "cve_date": "2026-12-31T18:53:11",
+  "trace": [
+   [
+    "ui/code-xml.svg",
+    "`gray:/app/...`",
+    "gets past the path filter"
+   ],
+   [
+    "ui/file-text.svg",
+    "Pixels become bytes",
+    "of any file the server owns"
+   ],
+   [
+    "ui/triangle-alert.svg",
+    "The server runs that file",
+    "as its own code"
+   ],
+   [
+    "ui/shield-check.svg",
+    "Fixed in 1.1.10",
+    "only allowed options pass"
+   ]
+  ]
  }
 ]

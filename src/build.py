@@ -158,7 +158,8 @@ for i, (key, (label, title)) in enumerate(HEADS.items(), 1):
 
 def project_row(i, name, group):
     f, count = group[0], f"{len(group)} CVE{'s' * (len(group) > 1)}" if group[0]["cve"] else "Advisory"
-    return lambda t, phone: (f'<div class="row work{" top" * (i == 0)}">{plate(tile(f), t, 44)}<h3 class="cut">{e(name)}</h3>{ARROW}<div class="cap two"><span>{count}</span>{sev(f, t)}</div></div>' if phone else
+    small = f' style="font-size:{520 / len(name):.1f}px"' if len(name) > 13 else ""  # a long name still fits on a phone
+    return lambda t, phone: (f'<div class="row work{" top" * (i == 0)}">{plate(tile(f), t, 44)}<h3 class="cut"{small}>{e(name)}</h3>{ARROW}<div class="cap two"><span>{count}</span>{sev(f, t)}</div></div>' if phone else
                              f'<div class="row work{" top" * (i == 0)}"><span class="cap num">{i + 1:02d}</span>{plate(tile(f), t, 46)}<h3 class="cut">{e(name)}</h3><span class="cap count">{count}</span>{sev(f, t)}{ARROW}</div>')
 for i, (name, group) in enumerate(PROJECTS.items()): page(f"work-{slug(name)}", project_row(i, name, group))
 
@@ -235,7 +236,7 @@ def scene(k, f):
     return draw
 for k, f in enumerate(PLAYLIST): page(f"scene{k}", scene(k, f), cls="wide")
 def frame(t, phone):
-    v = THEMES[t]; gap = min(13 if phone else 10, 300 / len(PLAYLIST))
+    v = THEMES[t]; gap = min(13, 300 / len(PLAYLIST)) if phone else min(10, 96 / len(PLAYLIST[1:] or [1]))  # beside the text, so never wider than 104
     dots = "".join(f'<svg viewBox="-4 -4 8 8" style="width:8px;height:8px;position:absolute;left:{gap * i:.2f}px"><circle r="2.6" fill="{v["mut"]}" opacity=".4"/><g class="dot{" first" * (i == 0)}" style="animation-delay:{PLAY * i - LOOP * (i > 0) - HEAD:g}s"><circle r="2.9" fill="{v["acc"]}"/></g></svg>' for i in range(len(PLAYLIST)))
     grid = f'<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="{v["edge"]}"/></pattern><radialGradient id="mid"><stop stop-color="{v["glow"]}"/><stop offset="1" stop-color="{v["glow"]}" stop-opacity="0"/></radialGradient><radialGradient id="halo"><stop offset=".3" stop-color="{v["acc"]}" stop-opacity=".6"/><stop offset="1" stop-color="{v["acc"]}" stop-opacity="0"/></radialGradient><linearGradient id="tail"><stop stop-color="{v["acc"]}" stop-opacity="0"/><stop offset="1" stop-color="{v["acc"]}" stop-opacity=".55"/></linearGradient><radialGradient id="harm"><stop stop-color="#dc3c3d" stop-opacity=".42"/><stop offset="1" stop-color="#dc3c3d" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#mid)"/><rect width="100%" height="100%" fill="url(#grid)"/>'
     return (f'<div class="scene frame" data-clip="1"><div class="bar-top"></div><div class="stage"><svg class="lay" style="width:100%;height:100%">{grid}</svg><ol class="places"><span class="rail"><svg style="width:100%;height:2px;display:block"><line y1="1" x2="100%" y2="1" stroke="{v["mut"]}" stroke-width="2" stroke-dasharray="6 6" opacity=".4"/></svg></span></ol></div>'

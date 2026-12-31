@@ -1,6 +1,18 @@
 {
- "total": 10,
+ "total": 12,
  "latest": [
+  {
+   "title": "Everyone Had the Key: Login Bypass in imagemagick-webui (CVE-2026-163630)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-163630-imagemagick-webui-published-jwt-secret/",
+   "date": "2027-01-01",
+   "text": "imagemagick-webui signed its login tokens with a key printed in its own repository. If nobody changed it, a visitor without an account could sign in as any user."
+  },
+  {
+   "title": "One Prefix Past the Filter: File Write in imagemagick-webui (CVE-2026-163631)",
+   "url": "https://darklycn1976.github.io/posts/cve-2026-163631-imagemagick-webui-terminal-mode-file-write/",
+   "date": "2027-01-01",
+   "text": "Terminal mode refused file paths that start with a slash. ImageMagick also accepts a format name in front of a path, and the filter let that through."
+  },
   {
    "title": "Caught on One Line, Thrown on the Next: Crashing needle (CVE-2026-162147)",
    "url": "https://darklycn1976.github.io/posts/cve-2026-162147-needle-redirect-crash/",

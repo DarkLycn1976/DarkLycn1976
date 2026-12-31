@@ -1,4 +1,127 @@
 {
+ "CVE-2026-163630": {
+  "project": "imagemagick-webui",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Attacker"
+   },
+   {
+    "art": "app",
+    "name": "imagemagick-webui"
+   },
+   {
+    "art": "secret",
+    "name": "Public example file"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "GET /api/auth/me  401",
+    "text": "The server requires a login, and a visitor without a token is refused.",
+    "mark": [
+     1,
+     "stop",
+     "Refused"
+    ]
+   },
+   {
+    "from": 2,
+    "to": 0,
+    "wire": "JWT_SECRET=CHANGE_THIS_jwt_secret_…",
+    "text": "The key that signs every login is printed in the project's own example files.",
+    "mark": [
+     2,
+     "bad",
+     "Published"
+    ]
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "sign({ \"sub\": \"1\" })  200",
+    "text": "Nobody changed it here, so a token signed with that key is accepted.",
+    "mark": [
+     1,
+     "ok",
+     "Passed"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 0,
+    "wire": "GET /api/auth/me  user 1",
+    "text": "The attacker is now user 1, without an account or a password.",
+    "mark": [
+     1,
+     "bad",
+     "Signed in"
+    ]
+   }
+  ],
+  "after": "Published keys are ignored, and every server makes its own."
+ },
+ "CVE-2026-163631": {
+  "project": "imagemagick-webui",
+  "places": [
+   {
+    "art": "attacker",
+    "name": "Signed-in user"
+   },
+   {
+    "art": "app",
+    "name": "Terminal mode"
+   },
+   {
+    "art": "process",
+    "name": "The server's code"
+   }
+  ],
+  "steps": [
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "{input} … /app/…/ai_service.py  400",
+    "text": "A command that names a file on the server is refused.",
+    "mark": [
+     1,
+     "stop",
+     "Refused"
+    ]
+   },
+   {
+    "from": 0,
+    "to": 1,
+    "wire": "{input} … gray:/app/…/ai_service.py",
+    "text": "With a picture format in front, the same path gets past the filter.",
+    "mark": [
+     1,
+     "ok",
+     "Passed"
+    ]
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "wire": "gray: 1 pixel = 1 byte",
+    "text": "ImageMagick writes the picture's pixels over the server's own Python file."
+   },
+   {
+    "from": 2,
+    "to": 2,
+    "wire": "uid=999(appuser)",
+    "text": "The next background removal job loads that file, and the server runs it.",
+    "mark": [
+     2,
+     "bad",
+     "Code run"
+    ]
+   }
+  ],
+  "after": "Only the input and the output can be files. Other paths are refused."
+ },
  "CVE-2026-162147": {
   "project": "needle",
   "places": [

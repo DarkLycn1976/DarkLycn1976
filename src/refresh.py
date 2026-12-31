@@ -127,10 +127,11 @@ def merge(findings, new):
     """Adds a finding, or gives a known advisory its CVE ID. Returns what happened."""
     if any(f["cve"] == new["cve"] for f in findings if new["cve"]): return None
     ghsa = lambda f: (GHSA.match(f["advisory"] or "") or [None] * 4)[3]
-    same = next((f for f in findings if ghsa(new) and ghsa(f) == ghsa(new)), None)
-    if same:
-        if same["cve"] or not new["cve"]: return None
-        same.update(cve=new["cve"], score=new["score"], cwe=new["cwe"] or same["cwe"], cve_date=new["cve_date"], trace=same["trace"] or new["trace"]); return "CVE assigned: "
+    same = [f for f in findings if ghsa(new) and ghsa(f) == ghsa(new)]
+    if same and not new["cve"]: return None
+    waiting = next((f for f in same if not f["cve"]), None)
+    if waiting:  # otherwise it is one more CVE of the same advisory
+        waiting.update(cve=new["cve"], score=new["score"], cwe=new["cwe"] or waiting["cwe"], cve_date=new["cve_date"], trace=waiting["trace"] or new["trace"]); return "CVE assigned: "
     findings.append(new); return "new: "
 
 def read_blog(findings):
