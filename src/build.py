@@ -36,7 +36,7 @@ for p in BLOG["latest"]:
 ROLES = [("Threat Hunter", "ui/radar.svg"), ("Security Researcher", "ui/microscope.svg"), ("Product Security Engineer", "ui/shield-check.svg"), ("Bug Bounty Hunter", "ui/crosshair.svg")]
 LEAD = "I read source code until it breaks, then write up the root cause, the proof and the fix."
 ABOUT = "Six years in security, across applications, APIs, infrastructure and AI agents, including *SEBI CSCRF* and *CERT-In empanelled* engagements. Every report I send carries *a minimised proof, a control case and the root cause*, and goes to the maintainers first."
-NOTES = {"scenes": "AI-generated scenes, based on my write-ups and the public advisories, with example names and addresses. PowerShell is shown in general terms, because Microsoft has published no details.",
+NOTES = {"scenes": "DarkLycn1976 plays the attacker in these AI-generated scenes, based on my write-ups and the public advisories, with example addresses. PowerShell is shown in general terms, because Microsoft has published no details.",
          "scores": "Scores are CVSS 3.1. More advisories are in coordinated disclosure and will be listed here once they are public."}
 ALSO = "Also at VulnCon, BSides Ahmedabad, Seasides, CSA Bangalore and CSEC Chennai"
 CERT_TOTAL = 17
@@ -182,17 +182,23 @@ page("tools", lambda t, phone: '<ul class="grid kits">' + "".join(f'<li><p class
 # Every CVE plays in turn, newest to oldest, then it starts over. The drawings are the website's own.
 DOTS = '<g class="dots"><circle class="led" cx="21" cy="25" r="2.5"/><circle cx="30" cy="25" r="2.5"/><circle cx="39" cy="25" r="2.5"/></g>'
 WINDOW = '<rect class="solid" x="10" y="16" width="100" height="88" rx="9"/><path d="M10 34H110" opacity=".5"/>' + DOTS
-def rack(hostile):
-    eyes = '<path class="eye" d="M52 27 65 33C63 38 54 38 52 27Z"/><path class="eye" d="M88 27 75 33C77 38 86 38 88 27Z"/>'
-    return "".join(f'<rect class="solid" x="20" y="{y}" width="80" height="24" rx="5"/><circle class="led l{i}" cx="33" cy="{y + 12}" r="3"/>' + (eyes if hostile and not i else f'<path d="M52 {y + 12}H88" stroke-dasharray="7 5" opacity=".5"/>') for i, y in enumerate((20, 48, 76)))
-ART = {"attacker": '<path class="solid" d="M60 12C37 12 27 34 25 60 23 78 15 92 11 108H109C105 92 97 78 95 60 93 34 83 12 60 12Z"/><path class="void" d="M60 28C45 28 38 42 38 58S48 88 60 88 82 74 82 58 75 28 60 28Z"/><path class="eye" d="M43 53 57 60C55 65 45 65 43 53Z"/><path class="eye" d="M77 53 63 60C65 65 75 65 77 53Z"/><path class="solid" d="M35 82H85L91 108H29Z"/><path d="M46 95H74"/>',
-       "hostile": rack(True), "server": rack(False), "app": WINDOW,
+# The attacker is always DarkLycn, in front of the moon, with a laptop, a server or a notebook. The picture is stored
+# once, in frame(), and has no eyes: they are drawn here, so that they can blink.
+ATTACKERS = ("attacker", "hostile", "page")
+def lycn(move=""):
+    eyes = "".join(f'<g class="eye"><circle cx="{x}" cy="{y}" r="6.5" opacity=".16"/><circle cx="{x}" cy="{y}" r="4" opacity=".3"/><ellipse cx="{x}" cy="{y}" rx="2.7" ry="1.6" transform="rotate({turn} {x} {y})"/></g>' for x, y, turn in ((32.8, 57.2, 12), (51.2, 55.4, -12)))
+    return f'<g{move}><circle class="moon" cx="60" cy="54" r="46"/><use href="#lycn"/>{eyes}</g>'
+BEHIND = ' transform="translate(4.2 -9) scale(.93)"'
+def rack(ys, tall):
+    return "".join(f'<rect class="solid" x="20" y="{y}" width="80" height="{tall}" rx="5"/><circle class="led l{i}" cx="33" cy="{y + tall // 2}" r="3"/><path d="M52 {y + tall // 2}H88" stroke-dasharray="7 5" opacity=".5"/>' for i, y in enumerate(ys))
+ART = {"attacker": lycn() + '<rect class="solid" x="31" y="79" width="58" height="32" rx="4"/><path d="M23 112H97"/><g class="lid" transform="translate(48 90) scale(.6)"><path d="M1 1L17 9.5C14.5 14 3 14.5 1 1Z"/><path d="M39 1L23 9.5C25.5 14 37 14.5 39 1Z"/></g>',
+       "hostile": lycn(BEHIND) + rack((66, 90), 20), "server": rack((20, 48, 76), 24), "app": WINDOW,
        "process": WINDOW + '<g class="beat"><path class="run" pathLength="100" d="M18 70H40L46 58 54 86 63 48 71 78 76 70H102"/></g><path class="flat" d="M18 70H102"/>',
        "secret": '<path class="solid" d="M26 12H74L96 34V108H26Z"/><path d="M74 12V34H96"/><g class="glint"><circle cx="48" cy="68" r="10"/><path d="M58 68H82M74 68V77M82 68V75"/></g>',
        "internal": '<path class="solid" stroke-dasharray="5 5" d="M60 8 106 24V60C106 86 86 104 60 114 34 104 14 86 14 60V24Z"/>' + "".join(f'<rect class="void" x="36" y="{y}" width="48" height="18" rx="4"/><circle class="led l{i}" cx="46" cy="{y + 9}" r="2.5"/><path d="M58 {y + 9}H76" stroke-dasharray="7 5" opacity=".5"/>' for i, y in enumerate((40, 62))),
        "computer": '<rect class="solid" x="10" y="18" width="100" height="68" rx="7"/><path d="M46 106H74M60 86V106"/><g class="glint"><path d="M26 34 36 43 26 52M44 52H92M26 68H72"/><path class="led" d="M82 62V73" stroke-width="4"/></g>',
        "data": '<path class="solid" d="M18 28V92C18 101 37 108 60 108S102 101 102 92V28"/><ellipse class="solid" cx="60" cy="28" rx="42" ry="15"/><path d="M18 50C18 59 37 65 60 65S102 59 102 50M18 72C18 81 37 87 60 87S102 81 102 72"/>',
-       "page": '<rect class="solid" x="24" y="10" width="76" height="98" rx="7"/><path d="M38 10V108" opacity=".5"/><path d="M17 28H31M17 45H31M17 62H31M17 79H31"/><path d="M50 74H86M50 86H74" opacity=".6"/><path class="glint" d="M58 36C54 40 54 46 58 48M58 48H52V42M76 36C72 40 72 46 76 48M76 48H70V42"/>'}
+       "page": lycn(BEHIND) + '<rect class="solid" x="34" y="66" width="60" height="46" rx="5"/><path d="M44 66V112" opacity=".5"/><path d="M29 76H39M29 89H39M29 102H39"/><path d="M54 100H84" opacity=".6"/><path class="glint" d="M60 75C56 79 56 84 60 86M60 86H54V81M76 75C72 79 72 84 76 86M76 86H70V81"/>'}
 
 def scene_of(f):
     """The website's scene, or a plain one from the public record for a CVE that has none yet."""
@@ -219,12 +225,14 @@ def scene(k, f):
             for a, (i, kind, word) in enumerate(marks[p]):
                 until = marks[p][a + 1][0] if a + 1 < len(marks[p]) else ""
                 say += f'<b data-g="m{i}{f"u{until}" if until != "" else ""}" style="color:{label(kind)}">{e(word)}</b>'
+            who = place["name"]
+            if place["art"] in ATTACKERS: who, say = "DarkLycn1976", f'<b class="role">{e(place["name"])}</b>' + say
             ring = "".join(f'<svg viewBox="-60 -60 120 120" class="ring"><g class="r{i}"><circle r="54" fill="none" stroke="{SEV["Critical"][0] if kind == "bad" else label(kind)}" stroke-width="2"/></g></svg>' for i, kind, _ in marks[p])
             glow = f'<svg viewBox="-60 -60 120 120" class="ring"><g class="m{hit}"><circle r="86" fill="url(#harm)"/></g></svg>' if hit is not None else ""
             logo = f'<span class="on">{icon(tile(f), 30 if phone else 42, t)}</span>' if place["art"] == "app" else ""
             drawing = f'<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{ART[place["art"]]}</svg>'
             art = f'<div class="art" data-g="{f"b{hit}" if hit is not None else "calm"}" data-tint="1">{drawing}{logo}</div>'
-            places += f'<li><div class="spot">{glow}{ring}{art}</div><h5>{e(place["name"])}</h5><div class="say">{say}</div></li>'
+            places += f'<li><div class="spot">{glow}{ring}{art}</div><h5>{e(who)}</h5><div class="say">{say}</div></li>'
         packets = "".join(f'<div class="pack" style="left:calc((100% / 3) * {x["from"] + .5})" data-g="p{i} f{x["from"]}t{x["to"]}">{PACKET.format(acc=v["acc"], flip="" if x["to"] > x["from"] else " transform=\"scale(-1 1)\"")}</div>' for i, x in enumerate(steps) if x["from"] != x["to"])
         wires = "".join(f'<li data-g="w{i}"><span>{e(x["wire"])}</span></li>' for i, x in enumerate(steps))
         cells = "".join(f'<li data-g="s{i}"><b class="cap">{i + 1}</b><p>{e(x["text"])}</p></li>' for i, x in enumerate(steps))
@@ -238,7 +246,7 @@ for k, f in enumerate(PLAYLIST): page(f"scene{k}", scene(k, f), cls="wide")
 def frame(t, phone):
     v = THEMES[t]; gap = min(13, 300 / len(PLAYLIST)) if phone else min(10, 96 / len(PLAYLIST[1:] or [1]))  # beside the text, so never wider than 104
     dots = "".join(f'<svg viewBox="-4 -4 8 8" style="width:8px;height:8px;position:absolute;left:{gap * i:.2f}px"><circle r="2.6" fill="{v["mut"]}" opacity=".4"/><g class="dot{" first" * (i == 0)}" style="animation-delay:{PLAY * i - LOOP * (i > 0) - HEAD:g}s"><circle r="2.9" fill="{v["acc"]}"/></g></svg>' for i in range(len(PLAYLIST)))
-    grid = f'<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="{v["edge"]}"/></pattern><radialGradient id="mid"><stop stop-color="{v["glow"]}"/><stop offset="1" stop-color="{v["glow"]}" stop-opacity="0"/></radialGradient><radialGradient id="halo"><stop offset=".3" stop-color="{v["acc"]}" stop-opacity=".6"/><stop offset="1" stop-color="{v["acc"]}" stop-opacity="0"/></radialGradient><linearGradient id="tail"><stop stop-color="{v["acc"]}" stop-opacity="0"/><stop offset="1" stop-color="{v["acc"]}" stop-opacity=".55"/></linearGradient><radialGradient id="harm"><stop stop-color="#dc3c3d" stop-opacity=".42"/><stop offset="1" stop-color="#dc3c3d" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#mid)"/><rect width="100%" height="100%" fill="url(#grid)"/>'
+    grid = f'<defs><image id="lycn" href="@@img/wolf-attacker.webp@@" x="10.1" y="5.1" width="104" height="104"/><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="{v["edge"]}"/></pattern><radialGradient id="mid"><stop stop-color="{v["glow"]}"/><stop offset="1" stop-color="{v["glow"]}" stop-opacity="0"/></radialGradient><radialGradient id="halo"><stop offset=".3" stop-color="{v["acc"]}" stop-opacity=".6"/><stop offset="1" stop-color="{v["acc"]}" stop-opacity="0"/></radialGradient><linearGradient id="tail"><stop stop-color="{v["acc"]}" stop-opacity="0"/><stop offset="1" stop-color="{v["acc"]}" stop-opacity=".55"/></linearGradient><radialGradient id="harm"><stop stop-color="#dc3c3d" stop-opacity=".42"/><stop offset="1" stop-color="#dc3c3d" stop-opacity="0"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#mid)"/><rect width="100%" height="100%" fill="url(#grid)"/>'
     return (f'<div class="scene frame" data-clip="1"><div class="bar-top"></div><div class="stage"><svg class="lay" style="width:100%;height:100%">{grid}</svg><ol class="places"><span class="rail"><svg style="width:100%;height:2px;display:block"><line y1="1" x2="100%" y2="1" stroke="{v["mut"]}" stroke-width="2" stroke-dasharray="6 6" opacity=".4"/></svg></span></ol></div>'
             f'<div class="cells"></div><div class="after"><span class="track" style="width:{gap * (len(PLAYLIST) - 1) + 8:.0f}px">{dots}</span></div></div>')
 page("frame", frame, cls="wide")
@@ -247,7 +255,7 @@ def frames(name, total, *steps): return f"@keyframes {name}{{" + "".join(",".joi
 def scene_css(t, col):
     """Every scene runs on the same clock, so each movement is described once for all of them."""
     v = THEMES[t]
-    out = [f".solid{{fill:{v['solid']}}}.void{{fill:{v['void']}}}.eye{{fill:#dc3c3d;stroke:#dc3c3d;stroke-opacity:.32;stroke-width:5;paint-order:stroke}}.led,.dots circle{{fill:currentColor;stroke:none}}.led{{fill:{v['acc']}}}.glint,.run{{stroke:{v['acc']};stroke-width:2.5}}.flat{{stroke:#dc3c3d;stroke-width:2.5;opacity:0}}",
+    out = [f".solid{{fill:{v['solid']}}}.void{{fill:{v['void']}}}.moon{{fill:{'#7d7e7b' if t == 'dark' else '#d4d5d3'}}}.eye{{fill:#f2f6c8;stroke:none}}.lid{{fill:{v['acc']};stroke:none}}.led,.dots circle{{fill:currentColor;stroke:none}}.led{{fill:{v['acc']}}}.glint,.run{{stroke:{v['acc']};stroke-width:2.5}}.flat{{stroke:#dc3c3d;stroke-width:2.5;opacity:0}}",
         f".scene,.dot{{visibility:hidden;opacity:0;animation:scene {LOOP}s linear infinite}}.first{{visibility:visible;opacity:1}}", frames("scene", LOOP, ((0,), "opacity:0;visibility:visible"), ((.35, PLAY - .3), "opacity:1;visibility:visible"), ((PLAY,), "opacity:0;visibility:visible"), ((PLAY + .01, LOOP), "opacity:0;visibility:hidden")),
         ".run{stroke-dasharray:60 40;animation:run 1.6s linear infinite}@keyframes run{from{stroke-dashoffset:100}}.eye{transform-box:fill-box;transform-origin:center;animation:wink 4.3s infinite}@keyframes wink{0%,92%,100%{transform:none}96%{transform:scaleY(.08)}}.led{animation:led 1.3s steps(2,jump-none) infinite}@keyframes led{to{opacity:.25}}.l1{animation-delay:-.45s}.l2{animation-delay:-.9s}"]
     for n in sorted({len(scene_of(f)["steps"]) for f in PLAYLIST}):
@@ -314,12 +322,12 @@ css = "".join(f"@font-face{{font-family:{k};src:url(data:font/woff2;base64,{font
 .scene{position:relative;border:1px solid transparent;border-radius:16px;height:442px}.frame{border-color:var(--edge);background:var(--panel)}
 .bar-top{height:52px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid transparent}.bar-top .id{color:var(--fg);font-size:12.5px}.bar-top p{flex:1;font-size:14px;line-height:20px;color:var(--mut);white-space:nowrap}.frame>*{border-color:var(--edge)!important}
 .stage{position:relative;height:222px;overflow:hidden}.wires{position:absolute;left:0;right:0;top:16px;height:34px}.wires li{position:absolute;inset:0;display:flex;justify-content:center;align-items:center}.wires span{font:14px/20px G;color:var(--acc);padding:6px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);white-space:nowrap}
-.places{position:absolute;left:0;right:0;top:64px;display:flex;height:150px}.places>li{flex:1;display:flex;flex-direction:column;align-items:center}.spot{position:relative;width:102px;height:102px}.spot>*{position:absolute;inset:0}.spot svg{width:100%;height:100%}.art{color:var(--mut)}.art .on{position:absolute;left:30px;top:38px;width:42px;height:42px}.on .plate{background:none}.places h5{font-size:14px;line-height:20px;margin-top:4px;white-space:nowrap}.say{position:relative;height:18px;width:160px}.say b{position:absolute;inset:0;text-align:center;font:13px/18px M}
+.places{position:absolute;left:0;right:0;top:64px;display:flex;height:150px}.places>li{flex:1;display:flex;flex-direction:column;align-items:center}.spot{position:relative;width:102px;height:102px}.spot>*{position:absolute;inset:0}.spot svg{width:100%;height:100%}.art{color:var(--mut)}.art .on{position:absolute;left:30px;top:38px;width:42px;height:42px}.on .plate{background:none}.places h5{font-size:14px;line-height:20px;margin-top:4px;white-space:nowrap}.say{position:relative;height:18px;width:160px}.say b{position:absolute;inset:0;text-align:center;font:13px/18px M}.say .role{font-family:D;color:var(--mut)}
 .pack{position:absolute;top:51px;width:0;height:0}.pk{position:absolute;left:-90px;top:-16px;width:180px;height:32px}.rail{position:absolute;left:16.667%;right:16.667%;top:50px;height:2px;overflow:hidden;display:block}
 .cells{position:relative;height:120px;border-top:1px solid transparent;border-bottom:1px solid transparent}.cells ol{display:flex;height:100%}.cells li{flex:1;padding:14px 14px 0 18px}.cells li .cap{color:var(--acc);display:block}.cells li p{font-size:13.5px;line-height:18.5px;margin-top:3px}.bar{position:absolute;top:-1px;height:2px;background:var(--acc)}.rule{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--edge)}
 .after{height:46px;font-size:14px;line-height:20px;padding:12px 20px 0;white-space:nowrap}.after .cap{color:var(--acc);margin-right:10px}.track{position:absolute;right:20px;bottom:18px;height:8px;display:block}
 .phone .scene{height:452px;border-width:1px 0;border-radius:0}.phone .bar-top{padding:0 14px;gap:9px}.phone .bar-top .id{font-size:12px;letter-spacing:.2px}.phone .bar-top p{font-size:13px}.phone .bar-top .sev{gap:6px;letter-spacing:.1px;font-size:11.5px}.phone .bar-top p{visibility:hidden}
-.phone .stage{height:206px}.phone .wires span{font-size:11.5px;padding:5px 9px;letter-spacing:-.2px}.phone .places{top:66px}.phone .spot{width:80px;height:80px}.phone .art .on{left:25px;top:31px;width:30px;height:30px}.phone .pack{top:40px}.phone .rail{top:39px}.phone .places h5{font-size:12px;line-height:17px}.phone .say{width:118px}.phone .say b{font-size:12.5px}
+.phone .stage{height:206px}.phone .wires span{font-size:11.5px;padding:5px 9px;letter-spacing:-.2px}.phone .places{top:66px}.phone .spot{width:80px;height:80px}.phone .art .on{left:25px;top:31px;width:30px;height:30px}.phone .pack{top:40px}.phone .rail{top:39px}.phone .places h5{font-size:12px;line-height:17px}.phone .say{width:118px}.phone .say b{font-size:12.5px}.phone .say .role{font-size:12px;letter-spacing:-.1px;white-space:nowrap;left:-10px;right:-10px}
 .phone .cells{height:92px}.phone .cells ol{display:block}.phone .cells li{position:absolute;inset:0;padding:13px 16px 0 40px}.phone .cells li .cap{position:absolute;left:17px;top:14px}.phone .cells li p{margin:0;font-size:14.5px;line-height:21px}
 .phone .after{height:100px;white-space:normal;font-size:13.5px;line-height:19px}.phone .after .cap{display:block;margin-bottom:2px}.phone .track{right:auto;left:50%;transform:translateX(-50%);bottom:12px}
 """
